@@ -1,0 +1,144 @@
+.cookie-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #111;
+  border-top: 1px solid #2a2a2a;
+  padding: 1rem;
+}
+
+.cookie-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.cookie-text {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+
+  svg {
+    color: #0f766e;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #999;
+    line-height: 1.6;
+  }
+}
+
+.cookie-link {
+  color: #0f766e;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.cookie-personalizar {
+  padding: 0.75rem;
+  background: #0d0d0d;
+  border-radius: 10px;
+  border: 1px solid #1f1f1f;
+}
+
+.cookie-toggle-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: #bbb;
+  cursor: pointer;
+}
+
+.toggle {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+
+    &:checked + .toggle-slider { background: #0f766e; }
+    &:checked + .toggle-slider::before { transform: translateX(18px); }
+  }
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #2a2a2a;
+  border-radius: 22px;
+  transition: background 0.2s;
+
+  &::before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+}
+
+.cookie-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.btn-essenciais, .btn-personalizar {
+  background: transparent;
+  border: 1px solid #333;
+  color: #777;
+  border-radius: 8px;
+  padding: 0.4rem 0.875rem;
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  &:hover { border-color: #555; color: #aaa; }
+}
+
+.btn-aceitar {
+  background: #0f766e;
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+  &:hover { background: #b30000; }
+}
+
+@media (min-width: 600px) {
+  .cookie-inner {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .cookie-text {
+    flex: 1;
+  }
+}

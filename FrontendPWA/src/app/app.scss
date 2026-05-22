@@ -1,0 +1,61 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Container genérico usado no footer */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Footer da aplicação */
+.app-footer {
+  background: #080808;
+  border-top: 1px solid #1f1f1f;
+  padding: 1rem 0;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .footer-link {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-link-lgpd {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.25);
+    text-decoration: none;
+    transition: color 0.15s;
+
+    &:hover { color: rgba(255, 255, 255, 0.6); }
+  }
+
+  .footer-sep {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.15);
+  }
+}

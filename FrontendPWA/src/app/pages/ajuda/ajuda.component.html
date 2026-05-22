@@ -1,0 +1,157 @@
+<app-public-header *ngIf="area === 'deslogada'" />
+
+<div class="ajuda-page">
+
+  <!-- Hero -->
+  <div class="ajuda-hero">
+    <div class="hero-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </div>
+    <h1 class="hero-title">Central de Ajuda</h1>
+    <p class="hero-sub">{{ subtitulo }}</p>
+
+    <div class="search-wrapper">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar dúvida ou funcionalidade…"
+        [(ngModel)]="termoBusca"
+        autocomplete="off"
+      />
+      <button *ngIf="termoBusca" class="search-clear" (click)="limparBusca()" aria-label="Limpar busca">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="ajuda-content">
+
+    <!-- Filtros de categoria -->
+    <div class="categorias" *ngIf="!termoBusca">
+      <button
+        *ngFor="let cat of categorias"
+        class="cat-btn"
+        [class.active]="categoriaAtiva === cat"
+        (click)="filtrarCategoria(cat)"
+      >
+        {{ cat }}
+      </button>
+    </div>
+    <p *ngIf="termoBusca" class="busca-info">
+      Resultados para "<strong>{{ termoBusca }}</strong>"
+      <button class="link-btn" (click)="limparBusca()">limpar</button>
+    </p>
+
+    <!-- Itens -->
+    <div class="itens-lista" *ngIf="itensFiltrados.length > 0">
+      <div
+        *ngFor="let item of itensFiltrados"
+        class="item-ajuda"
+        [class.aberto]="itemAbertoId === item.id"
+      >
+        <!-- Cabeçalho do item -->
+        <button class="item-header" (click)="toggleItem(item.id)" [attr.aria-expanded]="itemAbertoId === item.id">
+          <span class="item-categoria">{{ item.categoria }}</span>
+          <span class="item-titulo">{{ item.titulo }}</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+
+        <!-- Corpo do item -->
+        <div class="item-body" *ngIf="itemAbertoId === item.id">
+
+          <p class="item-resumo">{{ item.resumo }}</p>
+
+          <div class="secao">
+            <h4 class="secao-titulo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Onde encontrar
+            </h4>
+            <p class="secao-texto">{{ item.ondeEncontrar }}</p>
+          </div>
+
+          <div class="secao">
+            <h4 class="secao-titulo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              Como usar
+            </h4>
+            <ol class="passos-lista">
+              <li *ngFor="let passo of item.comoUsar">{{ passo }}</li>
+            </ol>
+          </div>
+
+          <div class="secao">
+            <h4 class="secao-titulo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Regras importantes
+            </h4>
+            <ul class="regras-lista">
+              <li *ngFor="let regra of item.regrasImportantes">{{ regra }}</li>
+            </ul>
+          </div>
+
+          <div class="secao" *ngIf="item.duvidasComuns && item.duvidasComuns.length > 0">
+            <h4 class="secao-titulo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Dúvidas comuns
+            </h4>
+            <div class="duvidas-lista">
+              <div *ngFor="let duvida of item.duvidasComuns" class="duvida-item">
+                <p class="duvida-pergunta">{{ duvida.pergunta }}</p>
+                <p class="duvida-resposta">{{ duvida.resposta }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="secao observacoes-secao" *ngIf="item.observacoes && item.observacoes.length > 0">
+            <h4 class="secao-titulo">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+              Dicas
+            </h4>
+            <ul class="observacoes-lista">
+              <li *ngFor="let obs of item.observacoes">{{ obs }}</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Sem resultados -->
+    <div class="sem-resultados" *ngIf="itensFiltrados.length === 0">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <p class="sem-resultados-titulo">Nenhuma ajuda encontrada</p>
+      <p class="sem-resultados-sub">
+        Tente pesquisar por outro termo ou
+        <button class="link-btn" (click)="limparBusca()">volte para todas as categorias</button>.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Link de volta -->
+  <div class="ajuda-footer" *ngIf="area === 'logada'">
+    <a routerLink="/dashboard" class="btn-voltar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Voltar ao painel
+    </a>
+  </div>
+  <div class="ajuda-footer" *ngIf="area === 'deslogada'">
+    <a routerLink="/" class="btn-voltar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Voltar ao início
+    </a>
+  </div>
+
+</div>

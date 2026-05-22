@@ -1,0 +1,152 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: iniciar API",
+      "type": "shell",
+      "command": "dotnet",
+      "args": [
+        "run"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/BackendAPI/src/Apresentacao"
+      },
+      "isBackground": true,
+      "problemMatcher": "$msCompile",
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "group": "build"
+    },
+    {
+      "label": "Frontend: iniciar Angular",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "start"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/FrontendPWA"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "group": "build"
+    },
+    {
+      "label": "Dev: iniciar frontend e backend",
+      "dependsOn": [
+        "Backend: iniciar API",
+        "Frontend: iniciar Angular"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "dev",
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Testes: backend",
+      "type": "shell",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/BackendAPI/AutoGestor.sln"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile",
+      "presentation": {
+        "group": "tests",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Testes: frontend",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/FrontendPWA"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "group": "tests",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "group": "test"
+    },
+    {
+      "label": "Testes: todos",
+      "dependsOn": [
+        "Testes: backend",
+        "Testes: frontend"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "presentation": {
+        "group": "tests",
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "group": "test"
+    },
+    {
+      "label": "Build: frontend producao",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "build"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/FrontendPWA"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "group": "build",
+        "panel": "dedicated",
+        "reveal": "always"
+      },
+      "group": "build"
+    },
+    {
+      "label": "Auditoria: frontend npm",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "audit"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/FrontendPWA"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "group": "tests",
+        "panel": "dedicated",
+        "reveal": "always"
+      }
+    }
+  ]
+}

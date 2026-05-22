@@ -1,0 +1,116 @@
+﻿.resumo-linha {
+  display: flex;
+  justify-content: space-between;
+  font-size: .85rem;
+  color: #9a9a9a;
+  padding: .3rem 0;
+  border-bottom: 1px solid #1a1a1a;
+
+  .desconto { color: #66bb6a; }
+}
+
+.resumo-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f766e;
+  padding: .5rem 0 0;
+}
+
+.formas-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .75rem;
+}
+
+.forma-btn {
+  border: 1.5px solid #2e2e2e;
+  border-radius: 999px;
+  padding: .3rem .7rem;
+  font-size: .8rem;
+  cursor: pointer;
+  background: #0d0d0d;
+  color: #9a9a9a;
+  transition: all .15s;
+
+  &.ativa {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  &:hover:not(.ativa):not(:disabled) { border-color: #0f766e; color: #0f766e; }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+}
+
+.formas-selecionadas {
+  font-size: .8rem;
+  color: #9a9a9a;
+  font-style: italic;
+}
+
+.acoes-secundarias {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.btn-acao-sec {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .55rem .9rem;
+  border-radius: 8px;
+  font-size: .85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1.5px solid #2e2e2e;
+  background: #111;
+  color: #f0f0f0;
+  transition: all .15s;
+
+  &.btn-copiar:hover { background: #1b3a2a; color: #66bb6a; border-color: #2e7d32; }
+  &.btn-pdf:hover { background: #3b1a1a; color: #ef9a9a; border-color: #c62828; }
+  &.btn-png:hover { background: #2d1f1a; color: #ffccbc; border-color: #6d4c41; }
+  &:disabled { opacity: .6; cursor: not-allowed; }
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  background: #0f766e;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: .6rem 1.1rem;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: #a80000; }
+  &:disabled { opacity: .6; cursor: not-allowed; }
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1.5px solid #2e2e2e;
+  color: #9a9a9a;
+  border-radius: 8px;
+  padding: .6rem 1rem;
+  font-size: .9rem;
+  cursor: pointer;
+  &:hover { background: #181818; color: #f0f0f0; }
+}
+
+.acoes-novo {
+  display: flex;
+  gap: .75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #222;
+}
+

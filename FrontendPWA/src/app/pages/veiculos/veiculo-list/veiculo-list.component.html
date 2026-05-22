@@ -1,0 +1,161 @@
+<div class="veiculo-list-container">
+  <div class="list-header">
+    <div class="header-content">
+      <div class="header-title">
+        <h1>Veículos</h1>
+        <p>Gerencie os veículos dos clientes</p>
+      </div>
+      <button class="add-btn" (click)="onAddVeiculo()">
+        <span>+</span> Novo Veículo
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filters-grid">
+      <div class="search-group">
+        <input
+          type="search"
+          placeholder="Buscar por placa, marca, modelo ou cor..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+          class="search-input">
+        <span class="search-icon">🔍</span>
+      </div>
+
+      <div class="filter-group">
+        <select 
+          [(ngModel)]="selectedCliente" 
+          (change)="onClienteFilterChange()"
+          class="filter-select">
+          <option [value]="0">Todos os Clientes</option>
+          <option *ngFor="let cliente of clientes" [value]="cliente.id">
+            {{ cliente.nome }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            [(ngModel)]="apenasAtivos" 
+            (change)="onAtivosFilterChange()">
+          <span class="checkmark"></span>
+          Apenas ativos
+        </label>
+      </div>
+
+      <button 
+        class="btn btn-secondary" 
+        (click)="clearSearch()"
+        [disabled]="!searchTerm && selectedCliente === 0">
+        <span class="btn-icon">🔄</span>
+        Limpar
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Section -->
+  <div class="stats-section">
+    <div class="stat-card">
+      <span class="stat-number">{{ totalCount }}</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-card active">
+      <span class="stat-number">{{ activeCount }}</span>
+      <span class="stat-label">Ativos</span>
+    </div>
+    <div class="stat-card inactive">
+      <span class="stat-number">{{ inactiveCount }}</span>
+      <span class="stat-label">Inativos</span>
+    </div>
+  </div>
+
+  <!-- Loading Message -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Carregando veículos...</p>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="sucesso" class="message success" (click)="sucesso = ''">
+    <span class="close-btn">&times;</span>
+    <p>{{ sucesso }}</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="message error" (click)="error = ''">
+    <span class="close-btn">&times;</span>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Veiculos List -->
+  <div *ngIf="!loading && !error" class="veiculos-list">
+    <div *ngIf="filteredVeiculos.length === 0" class="empty-state">
+      <div class="empty-icon">🚗</div>
+      <h3>Nenhum veículo encontrado</h3>
+      <p>{{ (searchTerm || selectedCliente > 0) ? 'Tente ajustar os filtros.' : 'Nenhum veículo cadastrado ainda.' }}</p>
+      <button class="btn btn-primary" (click)="onAddVeiculo()">
+        <span class="btn-icon">➕</span>
+        Novo Veículo
+      </button>
+    </div>
+
+    <div *ngIf="filteredVeiculos.length > 0" class="veiculos-grid">
+      <div *ngFor="let veiculo of filteredVeiculos" class="veiculo-card">
+        <div class="card-header">
+          <div class="placa-info">
+            <span class="placa">{{ getPlacaFormatada(veiculo.placa) }}</span>
+            <span class="status-badge" [class]="getStatusBadgeClass(veiculo)">
+              {{ getStatusText(veiculo) }}
+            </span>
+          </div>
+          <div class="card-actions">
+            <button 
+              class="btn-icon-only" 
+              (click)="onEditVeiculo(veiculo)"
+              title="Editar">
+              ✏️
+            </button>
+            <button 
+              class="btn-icon-only" 
+              (click)="onToggleStatus(veiculo)"
+              [title]="veiculo.ativo ? 'Desativar' : 'Ativar'">
+              {{ veiculo.ativo ? '🔴' : '🟢' }}
+            </button>
+            <button 
+              class="btn-icon-only danger" 
+              (click)="onDeleteVeiculo(veiculo)"
+              title="Excluir">
+              🗑️
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="vehicle-info">
+            <h3 class="vehicle-model">{{ veiculo.marca }} {{ veiculo.modelo }}</h3>
+            <div class="vehicle-details">
+              <span class="detail-item">
+                <span class="detail-icon">📅</span>
+                {{ getAnoFormatado(veiculo.ano) }}
+              </span>
+              <span class="detail-item" *ngIf="veiculo.cor">
+                <span class="detail-icon">🎨</span>
+                {{ veiculo.cor }}
+              </span>
+            </div>
+          </div>
+
+          <div class="client-info">
+            <span class="client-label">Cliente:</span>
+            <span class="client-name">{{ getClienteNome(veiculo.clienteId) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

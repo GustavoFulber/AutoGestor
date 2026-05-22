@@ -1,0 +1,70 @@
+<div class="pref-page">
+  <div class="pref-container">
+
+    <div class="pref-header">
+      <a routerLink="/dashboard" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Voltar
+      </a>
+      <h1 class="pref-title">Preferências de Cookies</h1>
+      <p class="pref-meta">Controle quais cookies você permite que este site utilize.</p>
+    </div>
+
+    <div class="alert-success" *ngIf="salvo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Preferências salvas com sucesso.
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">O que são cookies?</h2>
+      <p class="card-text">
+        Cookies são pequenos arquivos armazenados no seu dispositivo para lembrar suas preferências e garantir o funcionamento correto do sistema.
+        Utilizamos apenas cookies estritamente necessários para o funcionamento e, opcionalmente, cookies analíticos para melhorar a experiência.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Gerenciar preferências</h2>
+
+      <div class="pref-item">
+        <div class="pref-info">
+          <span class="pref-name">Cookies Essenciais</span>
+          <span class="pref-desc">Necessários para login, sessão e funcionamento básico do sistema. Não podem ser desativados.</span>
+        </div>
+        <label class="toggle disabled">
+          <input type="checkbox" [checked]="true" disabled />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="pref-divider"></div>
+
+      <div class="pref-item">
+        <div class="pref-info">
+          <span class="pref-name">Cookies Analíticos</span>
+          <span class="pref-desc">Ajudam a entender como o sistema é utilizado para melhorar a experiência. Não compartilhamos dados com terceiros.</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" [(ngModel)]="preferencias.analytics" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="pref-actions">
+        <button class="btn-secundario" (click)="apenasEssenciais()">Apenas essenciais</button>
+        <button class="btn-primario" (click)="salvar()">Salvar preferências</button>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="btn-aceitar-todos" (click)="aceitarTodos()">Aceitar todos os cookies</button>
+    </div>
+
+    <div class="links-uteis">
+      <a routerLink="/politica-privacidade" class="link-util">Política de Privacidade</a>
+      <a routerLink="/termos-de-uso" class="link-util">Termos de Uso</a>
+      <a routerLink="/lgpd/solicitacao" class="link-util">Minha Privacidade (LGPD)</a>
+    </div>
+
+  </div>
+</div>

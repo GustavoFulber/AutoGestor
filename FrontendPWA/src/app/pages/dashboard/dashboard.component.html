@@ -1,0 +1,206 @@
+<div class="dash">
+
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="isLoading()">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Erro ao carregar -->
+  <div class="dash-error" *ngIf="loadError() && !isLoading()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Não foi possível carregar os dados. Verifique a conexão e
+    <button class="dash-error-retry" (click)="loadError.set(false); loadData()">tente novamente</button>.
+  </div>
+
+  <!-- Header da página -->
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-title">
+        {{ saudacao }}{{ currentUser ? ', ' + currentUser.nome.split(' ')[0] : '' }} {{ emoji }}
+      </h1>
+      <p class="dash-subtitle">{{ mesAtual | titlecase }}</p>
+    </div>
+    <div class="dash-header-actions">
+      <a routerLink="/servicos/novo" class="btn-new-service">
+        + Novo Serviço
+      </a>
+    </div>
+  </div>
+
+  <!-- Alertas de manutenção -->
+  <div class="alertas-bar" *ngIf="stats.alertasVencidas > 0 || stats.alertasProximas > 0">
+    <div class="alerta-item vencida" *ngIf="stats.alertasVencidas > 0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      {{ stats.alertasVencidas }} manutenção(ões) vencida(s)
+      <a routerLink="/manutencoes" class="alerta-link">Ver →</a>
+    </div>
+    <div class="alerta-item proxima" *ngIf="stats.alertasProximas > 0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      {{ stats.alertasProximas }} manutenção(ões) próxima(s)
+      <a routerLink="/manutencoes" class="alerta-link">Ver →</a>
+    </div>
+  </div>
+
+  <!-- Manutenções vencidas com ação WhatsApp -->
+  <div class="vencidas-section" *ngIf="manutencoesVencidas.length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Manutenções Vencidas</h2>
+      <a routerLink="/manutencoes" class="link-all">Ver todas →</a>
+    </div>
+    <div class="vencidas-list">
+      <div class="vencida-card" *ngFor="let m of manutencoesVencidas">
+        <div class="vencida-info">
+          <div class="vencida-tipo">{{ m.tipoManutencao }}</div>
+          <div class="vencida-veiculo">
+            {{ m.veiculo ? (m.veiculo.marca + ' ' + m.veiculo.modelo + ' (' + m.veiculo.ano + ')') : ('Veículo #' + m.veiculoId) }}
+            <span class="vencida-placa" *ngIf="m.veiculo?.placa">{{ m.veiculo.placa }}</span>
+          </div>
+          <div class="vencida-cliente" *ngIf="m.cliente?.nome">{{ m.cliente.nome }}</div>
+          <div class="vencida-data">Venceu em: {{ m.dataPrevistaProximaManutencao | date:'dd/MM/yyyy' }}</div>
+        </div>
+        <div class="vencida-actions">
+          <button
+            class="btn-whatsapp"
+            (click)="abrirWhatsApp(m)"
+            [disabled]="!m.cliente?.whatsApp && !m.cliente?.telefone"
+            [title]="(!m.cliente?.whatsApp && !m.cliente?.telefone) ? 'Cliente sem número registrado' : 'Enviar mensagem pelo WhatsApp'">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cards de estatísticas principais -->
+  <div class="stats-grid">
+    <div class="stat-card card-clientes">
+      <div class="stat-icon clients">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.totalClientes }}</span>
+        <span class="stat-label">Clientes ativos</span>
+      </div>
+    </div>
+
+    <div class="stat-card card-veiculos">
+      <div class="stat-icon vehicles">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/><circle cx="10" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.totalVeiculos }}</span>
+        <span class="stat-label">Veículos ativos</span>
+      </div>
+    </div>
+
+    <div class="stat-card card-abertos">
+      <div class="stat-icon open">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.servicosAbertos + stats.servicosEmAndamento }}</span>
+        <span class="stat-label">Serviços em aberto</span>
+      </div>
+    </div>
+
+    <div class="stat-card card-finalizados">
+      <div class="stat-icon done">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.servicosFinalizados }}</span>
+        <span class="stat-label">Finalizados no mês</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumo financeiro do mês -->
+  <div class="financial-section">
+    <h2 class="section-title">Financeiro do Mês</h2>
+    <div class="financial-grid">
+      <div class="financial-card entrada">
+        <div class="financial-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          Entradas
+        </div>
+        <span class="financial-value positivo">{{ stats.totalEntradas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </div>
+      <div class="financial-card saida">
+        <div class="financial-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          Saídas
+        </div>
+        <span class="financial-value negativo">{{ stats.totalSaidas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </div>
+      <div class="financial-card saldo" [class.negativo-card]="stats.saldo < 0">
+        <div class="financial-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Saldo
+        </div>
+        <span class="financial-value" [class.positivo]="stats.saldo >= 0" [class.negativo]="stats.saldo < 0">
+          {{ stats.saldo | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ações rápidas -->
+  <div class="quick-actions-section">
+    <h2 class="section-title">Ações Rápidas</h2>
+    <div class="quick-actions">
+      <a routerLink="/clientes" class="quick-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span>Clientes</span>
+      </a>
+      <a routerLink="/veiculos" class="quick-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/><circle cx="10" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+        <span>Veículos</span>
+      </a>
+      <a routerLink="/servicos" class="quick-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>Serviços</span>
+      </a>
+      <a routerLink="/financeiro" class="quick-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Financeiro</span>
+      </a>
+      <a routerLink="/manutencoes" class="quick-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
+        <span>Manutenções</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Serviços recentes -->
+  <div class="recent-section" *ngIf="servicosRecentes.length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Serviços Recentes</h2>
+      <a routerLink="/servicos" class="link-all">Ver todos →</a>
+    </div>
+
+    <div class="recent-list">
+      <a class="recent-card" [routerLink]="['/servicos', s.id]" *ngFor="let s of servicosRecentes">
+        <div class="recent-side" [class]="statusClass(s.status)"></div>
+        <div class="recent-body">
+          <div class="recent-header">
+            <span class="recent-client">{{ s.cliente?.nome ?? 'Cliente #' + s.clienteId }}</span>
+            <span class="recent-badge" [class]="statusClass(s.status)">{{ statusLabel(s.status) }}</span>
+          </div>
+          <div class="recent-detail">
+            <span class="recent-plate">{{ s.veiculo?.placa ?? 'Veículo #' + s.veiculoId }}</span>
+            <span class="recent-sep">·</span>
+            <span class="recent-date">{{ s.dataEntrada | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+        <div class="recent-value">{{ s.valorTotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</div>
+        <div class="recent-arrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</div>

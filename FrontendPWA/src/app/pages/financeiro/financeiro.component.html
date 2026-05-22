@@ -1,0 +1,163 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title-area">
+      <h1 class="page-title">Financeiro</h1>
+      <p class="page-subtitle">Controle de entradas e saídas</p>
+    </div>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      {{ showForm ? 'Cancelar' : '+ Nova Movimentação' }}
+    </button>
+  </div>
+
+  <!-- Cards de resumo -->
+  <div class="summary-grid">
+    <div class="summary-card entradas">
+      <span class="summary-icon">↑</span>
+      <div class="summary-info">
+        <span class="summary-label">Entradas</span>
+        <span class="summary-value">{{ saldo.totalEntradas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </div>
+    </div>
+    <div class="summary-card saidas">
+      <span class="summary-icon">↓</span>
+      <div class="summary-info">
+        <span class="summary-label">Saídas</span>
+        <span class="summary-value">{{ saldo.totalSaidas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </div>
+    </div>
+    <div class="summary-card saldo" [class.negativo]="saldo.saldo < 0">
+      <span class="summary-icon">≈</span>
+      <div class="summary-info">
+        <span class="summary-label">Saldo</span>
+        <span class="summary-value">{{ saldo.saldo | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulário de nova movimentação -->
+  <div class="form-card" *ngIf="showForm" [formGroup]="form">
+    <h2 class="form-title">Nova Movimentação</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tipo</label>
+        <select formControlName="tipo" (change)="onTipoChange()">
+          <option [value]="1">Entrada</option>
+          <option [value]="2">Saída</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select formControlName="categoria">
+          <option *ngFor="let cat of categoriasDisponiveis" [value]="cat">{{ categoriaLabel(cat) }}</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Descrição *</label>
+        <input type="text" formControlName="descricao" placeholder="Descrição da movimentação">
+        <span class="error" *ngIf="form.get('descricao')?.invalid && form.get('descricao')?.touched">Campo obrigatório</span>
+      </div>
+      <div class="form-group">
+        <label>Valor (R$) *</label>
+        <input type="number" formControlName="valor" placeholder="0,00" step="0.01" min="0.01">
+        <span class="error" *ngIf="form.get('valor')?.invalid && form.get('valor')?.touched">Valor inválido</span>
+      </div>
+      <div class="form-group">
+        <label>Data *</label>
+        <input type="date" formControlName="data">
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea formControlName="observacoes" rows="2" placeholder="Observações opcionais"></textarea>
+      </div>
+    </div>
+    <div class="erro-form" *ngIf="erroForm" style="color:#0f766e;margin-bottom:8px;font-size:14px;">
+      {{ erroForm }}
+    </div>
+    <div class="form-actions">
+      <button class="btn-secondary" (click)="showForm = false; erroForm = ''">Cancelar</button>
+      <button class="btn-primary" (click)="salvar()" [disabled]="salvandoForm">
+        {{ salvandoForm ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filter-panel">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label class="filter-label">De</label>
+        <input type="date" class="filter-input" [(ngModel)]="filtroDataInicial" />
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Até</label>
+        <input type="date" class="filter-input" [(ngModel)]="filtroDataFinal" />
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Categoria</label>
+        <select class="filter-input" [(ngModel)]="filtroCategoria">
+          <option value="">Todas</option>
+          <optgroup label="Entradas">
+            <option *ngFor="let cat of categoriasEntrada" [value]="cat">{{ categoriaLabel(cat) }}</option>
+          </optgroup>
+          <optgroup label="Saídas">
+            <option *ngFor="let cat of categoriasSaida" [value]="cat">{{ categoriaLabel(cat) }}</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Tipo</label>
+        <select class="filter-input" [(ngModel)]="filtroTipo">
+          <option value="">Todos</option>
+          <option value="1">Entradas</option>
+          <option value="2">Saídas</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button class="btn-filter-apply" (click)="aplicarFiltros()">Filtrar</button>
+        <button class="btn-filter-clear" (click)="limparFiltros()">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>Carregando...</span>
+  </div>
+
+  <!-- Lista de movimentações -->
+  <div class="movements-list" *ngIf="!isLoading">
+    <div *ngIf="filtradas.length === 0" class="empty-state">
+      <span>Nenhuma movimentação encontrada.</span>
+    </div>
+
+    <div class="movement-card" *ngFor="let m of filtradas" [class.entrada]="m.tipo === 1" [class.saida]="m.tipo === 2">
+      <div class="movement-tipo">
+        <span class="tipo-badge" [class.entrada]="m.tipo === 1" [class.saida]="m.tipo === 2">
+          {{ tipoLabel(m.tipo) }}
+        </span>
+        <span class="movement-cat">{{ categoriaLabel(m.categoria) }}</span>
+      </div>
+      <div class="movement-info">
+        <p class="movement-desc">{{ m.descricao }}</p>
+        <p class="movement-date">{{ m.data | date:'dd/MM/yyyy' }}</p>
+      </div>
+      <div class="movement-value" [class.positivo]="m.tipo === 1" [class.negativo]="m.tipo === 2">
+        {{ (m.tipo === 1 ? '+' : '-') }} {{ m.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+      </div>
+      <div class="movement-actions">
+        <button *ngIf="m.tipo === 1" class="btn-pix-sm" (click)="gerarPix(m)"
+                [disabled]="gerandoPix === m.id" title="Gerar Pix">
+          {{ gerandoPix === m.id ? '...' : 'Pix' }}
+        </button>
+        <button class="btn-danger-sm" (click)="excluir(m.id)" title="Excluir">✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-pix-modal
+  [pixData]="pixData"
+  [visible]="pixModalVisivel"
+  (fechar)="fecharPixModal()">
+</app-pix-modal>

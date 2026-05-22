@@ -1,0 +1,47 @@
+<div class="pix-overlay" *ngIf="visible" (click)="close()">
+  <div class="pix-modal" (click)="$event.stopPropagation()">
+    <div class="pix-modal-header">
+      <h2 class="pix-modal-title">Pagamento via Pix</h2>
+      <button class="pix-close-btn" (click)="close()" aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="pix-modal-body" *ngIf="pixData">
+      <div class="pix-info">
+        <span class="pix-label">Cobrança</span>
+        <span class="pix-value-desc">{{ pixData.descricao }}</span>
+      </div>
+      <div class="pix-info">
+        <span class="pix-label">Valor</span>
+        <span class="pix-value-amount">
+          {{ pixData.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </span>
+      </div>
+
+      <div class="pix-qr-area">
+        <img *ngIf="qrCodeUrl" [src]="qrCodeUrl" alt="QR Code Pix" class="pix-qr-img">
+        <div *ngIf="!qrCodeUrl" class="pix-qr-placeholder">Gerando QR Code...</div>
+      </div>
+
+      <div class="pix-code-area">
+        <label class="pix-label">Pix Copia e Cola</label>
+        <div class="pix-code-box">
+          <span class="pix-code-text">{{ pixData.pixCopiaECola }}</span>
+        </div>
+        <button class="btn-copy" (click)="copiarCodigo()" [class.copied]="copiado">
+          {{ copiado ? '✓ Código copiado!' : 'Copiar código Pix' }}
+        </button>
+        <span class="erro-copia" *ngIf="erroCopia">
+          Não foi possível copiar automaticamente. Copie o código manualmente.
+        </span>
+      </div>
+
+      <button class="btn-whatsapp" (click)="compartilharWhatsApp()">
+        Enviar pelo WhatsApp
+      </button>
+
+      <div class="pix-aviso">
+        Após o pagamento, confirme manualmente o recebimento no sistema.
+      </div>
+    </div>
+  </div>
+</div>

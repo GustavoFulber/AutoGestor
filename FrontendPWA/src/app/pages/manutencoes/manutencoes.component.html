@@ -1,0 +1,226 @@
+<div class="manutencoes-page">
+
+  <div class="page-header">
+    <h1>Manutenções Periódicas</h1>
+    <button class="btn btn-primary" (click)="abrirFormNovo()">+ Nova Manutenção</button>
+  </div>
+
+  <div *ngIf="mensagemSucesso" class="alert-sucesso">{{ mensagemSucesso }}</div>
+  <div *ngIf="erro && !showForm" class="alert-erro">{{ erro }}</div>
+
+  <!-- ── Alertas ── -->
+  <div class="alertas-row" *ngIf="alertasVencidas().length > 0 || alertasVencendo().length > 0">
+    <div class="alerta-card alerta-vencida" *ngIf="alertasVencidas().length > 0">
+      <span class="alerta-num">{{ alertasVencidas().length }}</span>
+      <span class="alerta-txt">Vencida{{ alertasVencidas().length > 1 ? 's' : '' }}</span>
+    </div>
+    <div class="alerta-card alerta-proxima" *ngIf="alertasVencendo().length > 0">
+      <span class="alerta-num">{{ alertasVencendo().length }}</span>
+      <span class="alerta-txt">A vencer</span>
+    </div>
+  </div>
+
+  <!-- ── Filtro ── -->
+  <div class="filtro-bar">
+    <select class="filtro-select" [(ngModel)]="filtroStatus">
+      <option value="">Todos os status</option>
+      <option value="1">Em dia</option>
+      <option value="2">A vencer</option>
+      <option value="3">Vencidas</option>
+      <option value="4">Realizadas</option>
+      <option value="5">Canceladas</option>
+    </select>
+  </div>
+
+  <!-- ── Loading ── -->
+  <div *ngIf="isLoading" class="state-msg">Carregando...</div>
+
+  <!-- ── Lista ── -->
+  <div class="lista" *ngIf="!isLoading">
+    <div class="empty-msg" *ngIf="filtradas.length === 0">
+      Nenhuma manutenção {{ filtroStatus ? 'com este status' : 'cadastrada' }}.
+    </div>
+
+    <div class="manutencao-card" *ngFor="let m of filtradas" [ngClass]="'borda-' + statusClass(m.status)">
+      <div class="card-header">
+        <div class="card-titulo">
+          <span class="tipo">{{ m.tipoManutencao }}</span>
+          <span class="badge" [ngClass]="statusClass(m.status)">{{ statusLabel(m.status) }}</span>
+        </div>
+        <div class="card-acoes">
+          <button class="btn btn-sm btn-wa" *ngIf="podeMostrarWhatsApp(m)" (click)="enviarWhatsApp(m)" title="Enviar WhatsApp">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </button>
+          <button class="btn btn-sm btn-realizar" *ngIf="m.status !== StatusManutencao.Realizada && m.status !== StatusManutencao.Cancelada" (click)="realizar(m)">
+            ✔ Realizar
+          </button>
+          <button class="btn btn-sm btn-editar" (click)="abrirFormEditar(m)" title="Editar">✏️</button>
+          <button class="btn btn-sm btn-excluir" (click)="excluir(m)" title="Excluir">🗑️</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="info-row">
+          <div class="info-col" *ngIf="m.cliente">
+            <span class="info-label">Cliente</span>
+            <span class="info-valor">{{ m.cliente.nome }}</span>
+          </div>
+          <div class="info-col" *ngIf="m.veiculo">
+            <span class="info-label">Veículo / Placa</span>
+            <span class="info-valor">{{ m.veiculo.marca }} {{ m.veiculo.modelo }} — {{ m.veiculo.placa }}</span>
+          </div>
+          <div class="info-col" *ngIf="m.veiculo?.quilometragemAtual">
+            <span class="info-label">KM atual do veículo</span>
+            <span class="info-valor km-atual">{{ formatarKm(m.veiculo!.quilometragemAtual) }}</span>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-col">
+            <span class="info-label">Última manutenção</span>
+            <span class="info-valor">{{ formatarData(m.dataUltimaManutencao) }}</span>
+          </div>
+          <div class="info-col" *ngIf="m.quilometragemUltimaManutencao">
+            <span class="info-label">KM da última</span>
+            <span class="info-valor">{{ formatarKm(m.quilometragemUltimaManutencao) }}</span>
+          </div>
+          <div class="info-col">
+            <span class="info-label">Próxima data</span>
+            <span class="info-valor" [class.texto-vencido]="diasRestantes(m.dataPrevistaProximaManutencao) < 0" [class.texto-proximo]="diasRestantes(m.dataPrevistaProximaManutencao) >= 0 && diasRestantes(m.dataPrevistaProximaManutencao) <= 30">
+              {{ formatarData(m.dataPrevistaProximaManutencao) }}
+              <ng-container *ngIf="m.status !== StatusManutencao.Realizada && m.status !== StatusManutencao.Cancelada">
+                <ng-container *ngIf="diasRestantes(m.dataPrevistaProximaManutencao) < 0">
+                  ({{ -diasRestantes(m.dataPrevistaProximaManutencao) }}d atraso)
+                </ng-container>
+                <ng-container *ngIf="diasRestantes(m.dataPrevistaProximaManutencao) >= 0 && diasRestantes(m.dataPrevistaProximaManutencao) <= 30">
+                  ({{ diasRestantes(m.dataPrevistaProximaManutencao) }}d restantes)
+                </ng-container>
+              </ng-container>
+            </span>
+          </div>
+          <div class="info-col" *ngIf="m.quilometragemProximaManutencao">
+            <span class="info-label">Próximo KM</span>
+            <span class="info-valor" [class.texto-vencido]="(kmRestante(m) ?? 1) < 0" [class.texto-proximo]="kmRestante(m) !== null && kmRestante(m)! >= 0 && kmRestante(m)! <= (m.kmAvisoAntecipado ?? 1000)">
+              {{ formatarKm(m.quilometragemProximaManutencao) }}
+              <ng-container *ngIf="kmRestante(m) !== null && m.status !== StatusManutencao.Realizada">
+                <ng-container *ngIf="kmRestante(m)! < 0">({{ (-kmRestante(m)!) | number }} km excedidos)</ng-container>
+                <ng-container *ngIf="kmRestante(m)! >= 0">(faltam {{ kmRestante(m)! | number }} km)</ng-container>
+              </ng-container>
+            </span>
+          </div>
+        </div>
+
+        <div class="motivo-status" *ngIf="m.motivoStatus && m.status !== StatusManutencao.EmDia && m.status !== StatusManutencao.Realizada">
+          <span class="motivo-icone">⚠</span>
+          {{ m.motivoStatus }}
+        </div>
+
+        <div class="observacoes" *ngIf="m.observacoes">{{ m.observacoes }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal de Formulário ── -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="fecharForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editando ? 'Editar Manutenção' : 'Nova Manutenção' }}</h2>
+        <button class="modal-close" (click)="fecharForm()">✕</button>
+      </div>
+
+      <div class="alert-erro" *ngIf="erro">{{ erro }}</div>
+
+      <form class="form-manutencao" (ngSubmit)="salvar()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cliente *</label>
+            <select [(ngModel)]="form.clienteId" name="clienteId" (ngModelChange)="onClienteIdChange($event)" required>
+              <option [ngValue]="undefined">Selecione o cliente</option>
+              <option *ngFor="let c of clientes" [ngValue]="c.id">{{ c.nome }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Veículo *</label>
+            <select [(ngModel)]="form.veiculoId" name="veiculoId" (ngModelChange)="onVeiculoIdChange($event)" [disabled]="!form.clienteId" required>
+              <option [ngValue]="undefined">Selecione o veículo</option>
+              <option *ngFor="let v of veiculosDoCliente" [ngValue]="v.id">
+                {{ v.placa }} — {{ v.marca }} {{ v.modelo }} {{ v.quilometragemAtual ? '(' + formatarKm(v.quilometragemAtual) + ')' : '' }}
+              </option>
+            </select>
+            <small *ngIf="form.clienteId && veiculosDoCliente.length === 0 && !carregandoVeiculos" style="color:#888">
+              Nenhum veículo encontrado para este cliente.
+            </small>
+            <small *ngIf="carregandoVeiculos" style="color:#888">Carregando veículos...</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-group-lg">
+            <label>Tipo de manutenção *</label>
+            <input type="text" [(ngModel)]="form.tipoManutencao" name="tipoManutencao" placeholder="Ex: Troca de óleo, Revisão, Freios..." required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-group-lg">
+            <label>Descrição</label>
+            <input type="text" [(ngModel)]="form.descricao" name="descricao" placeholder="Detalhes adicionais sobre esta manutenção" />
+          </div>
+        </div>
+
+        <div class="form-section-titulo">Por data</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Data da última manutenção</label>
+            <input type="date" [(ngModel)]="form.dataUltimaManutencao" name="dataUltimaManutencao" />
+          </div>
+          <div class="form-group">
+            <label>Intervalo em dias</label>
+            <input type="number" [(ngModel)]="form.periodicidadeDias" name="periodicidadeDias" min="0" placeholder="Ex: 180" />
+            <small>0 = sem controle por data</small>
+          </div>
+        </div>
+
+        <div class="form-section-titulo">Por quilometragem</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>KM da última manutenção</label>
+            <input type="number" [(ngModel)]="form.quilometragemUltimaManutencao" name="quilometragemUltimaManutencao" min="0" placeholder="Ex: 50000" (input)="calcularProximoKm()" />
+          </div>
+          <div class="form-group">
+            <label>Intervalo em KM</label>
+            <input type="number" [(ngModel)]="form.intervaloKm" name="intervaloKm" min="1" placeholder="Ex: 10000" (input)="calcularProximoKm()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Próximo KM previsto</label>
+            <input type="number" [(ngModel)]="form.quilometragemProximaManutencao" name="quilometragemProximaManutencao" min="0" placeholder="Calculado automaticamente" />
+            <small>Calculado ao informar KM da última + intervalo</small>
+          </div>
+          <div class="form-group">
+            <label>Aviso antecipado (KM)</label>
+            <input type="number" [(ngModel)]="form.kmAvisoAntecipado" name="kmAvisoAntecipado" min="0" placeholder="Ex: 1000" />
+            <small>Alertar quando faltar este valor em KM</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group form-group-lg">
+            <label>Observações</label>
+            <textarea [(ngModel)]="form.observacoes" name="observacoes" rows="2" placeholder="Informações adicionais"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-cancelar" (click)="fecharForm()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="salvando">
+            {{ salvando ? 'Salvando...' : (editando ? 'Atualizar' : 'Cadastrar') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

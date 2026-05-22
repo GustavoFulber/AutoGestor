@@ -1,0 +1,20 @@
+<app-navbar *ngIf="!isHomePage"></app-navbar>
+
+<main [class.main-content]="!isHomePage">
+  <router-outlet />
+</main>
+
+<footer class="app-footer" *ngIf="!isHomePage">
+  <div class="container">
+    <p>&copy; 2026 AutoGestor Oficinas.</p>
+    <div class="footer-links">
+      <a routerLink="/politica-privacidade" class="footer-link-lgpd">Política de Privacidade</a>
+      <span class="footer-sep">·</span>
+      <a routerLink="/termos-de-uso" class="footer-link-lgpd">Termos de Uso</a>
+      <span class="footer-sep">·</span>
+      <a routerLink="/preferencias-privacidade" class="footer-link-lgpd">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<app-cookie-banner></app-cookie-banner>

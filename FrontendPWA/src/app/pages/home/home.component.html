@@ -1,0 +1,492 @@
+<app-public-header />
+
+<div class="home-container">
+
+  <!-- Hero -->
+  <main class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+
+        <!-- Coluna esquerda: texto + CTA -->
+        <div class="hero-left">
+          <h2 class="hero-title">Reparos e Manutenção com Qualidade e Confiança</h2>
+          <p class="hero-description">
+            Da troca de óleo ao diagnóstico avançado — cuidamos do seu veículo com atenção ao detalhe
+            e compromisso com o resultado. Atendimento ágil, orçamento transparente.
+          </p>
+          <div class="cta-section">
+            <button class="cta-primary" (click)="abrirModalAgendamento()">Solicitar Agendamento</button>
+          </div>
+        </div>
+
+        <!-- Coluna direita: visual / logo grande -->
+        <div class="hero-right">
+          <div class="hero-brand-card">
+            <img src="/logo.png" class="hero-brand-logo" alt="AutoGestor Oficinas" />
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-number">+{{ statClientes }}</span>
+                <span class="stat-label">Clientes</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">{{ statAnos }}+</span>
+                <span class="stat-label">Anos</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">{{ statGarantia }}%</span>
+                <span class="stat-label">Garantia</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade de serviços -->
+      <div class="services-grid">
+        <div class="service-item">
+          <div class="service-icon">🔧</div>
+          <h3>Reparos Mecânicos</h3>
+          <p>Diagnóstico preciso e reparos em motor, transmissão e sistemas elétricos</p>
+        </div>
+        <div class="service-item">
+          <div class="service-icon">⚙️</div>
+          <h3>Manutenção Preventiva</h3>
+          <p>Revise seu veículo regularmente e evite problemas futuros</p>
+        </div>
+        <div class="service-item">
+          <div class="service-icon">🛢️</div>
+          <h3>Troca de Óleo</h3>
+          <p>Óleo premium e filtros de qualidade para prolongar a vida do motor</p>
+        </div>
+        <div class="service-item">
+          <div class="service-icon">⚡</div>
+          <h3>Sistema Elétrico</h3>
+          <p>Diagnóstico e reparo em ignição, partida e iluminação</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- ─── Consulta Rápida ──────────────────────────────────────────────────── -->
+  <section class="consulta-section">
+    <div class="container">
+      <div class="consulta-header">
+        <h2 class="consulta-title">Consulta Rápida</h2>
+        <p class="consulta-sub">Consulte informações do seu veículo sem precisar criar conta</p>
+      </div>
+
+      <!-- Abas -->
+      <div class="consulta-tabs">
+        <button class="tab-btn" [class.active]="abaSelecionada === 'servicos'"    (click)="selecionarAba('servicos')">Serviços</button>
+        <button class="tab-btn" [class.active]="abaSelecionada === 'ordens'"      (click)="selecionarAba('ordens')">Ordens Abertas</button>
+        <button class="tab-btn" [class.active]="abaSelecionada === 'manutencoes'" (click)="selecionarAba('manutencoes')">Manutenções</button>
+        <button class="tab-btn" [class.active]="abaSelecionada === 'historico'"   (click)="selecionarAba('historico')">Histórico</button>
+      </div>
+
+      <div class="consulta-card">
+
+        <!-- Tipo de input (quando aba aceita CPF ou Placa) -->
+        <div class="tipo-input-toggle" *ngIf="abaSelecionada === 'ordens' || abaSelecionada === 'manutencoes'">
+          <button class="toggle-btn" [class.active]="estadoAtual.tipoInput === 'cpf'"   (click)="trocarTipoInput('cpf')">Por CPF</button>
+          <button class="toggle-btn" [class.active]="estadoAtual.tipoInput === 'placa'" (click)="trocarTipoInput('placa')">Por Placa</button>
+        </div>
+
+        <!-- Campo de entrada: serviços (CPF fixo) -->
+        <div class="input-group" *ngIf="abaSelecionada === 'servicos'">
+          <label class="input-label">Informe seu CPF</label>
+          <input class="consulta-input" type="text" placeholder="000.000.000-00" maxlength="14"
+                 [value]="estadoAtual.input"
+                 (input)="aplicarMascaraCpf($event, 'servicos')"
+                 (keyup.enter)="consultar()" />
+        </div>
+
+        <!-- Campo de entrada: ordens -->
+        <div class="input-group" *ngIf="abaSelecionada === 'ordens'">
+          <ng-container *ngIf="estadoAtual.tipoInput === 'cpf'">
+            <label class="input-label">Informe seu CPF</label>
+            <input class="consulta-input" type="text" placeholder="000.000.000-00" maxlength="14"
+                   [value]="estadoAtual.input"
+                   (input)="aplicarMascaraCpf($event, 'ordens')"
+                   (keyup.enter)="consultar()" />
+          </ng-container>
+          <ng-container *ngIf="estadoAtual.tipoInput === 'placa'">
+            <label class="input-label">Placa do veículo</label>
+            <input class="consulta-input placa-input" type="text" placeholder="ABC-1234" maxlength="8"
+                   [value]="estadoAtual.input"
+                   (input)="aplicarMascaraPlaca($event, 'ordens')"
+                   (keyup.enter)="consultar()" />
+          </ng-container>
+        </div>
+
+        <!-- Campo de entrada: manutenções -->
+        <div class="input-group" *ngIf="abaSelecionada === 'manutencoes'">
+          <ng-container *ngIf="estadoAtual.tipoInput === 'cpf'">
+            <label class="input-label">Informe seu CPF</label>
+            <input class="consulta-input" type="text" placeholder="000.000.000-00" maxlength="14"
+                   [value]="estadoAtual.input"
+                   (input)="aplicarMascaraCpf($event, 'manutencoes')"
+                   (keyup.enter)="consultar()" />
+          </ng-container>
+          <ng-container *ngIf="estadoAtual.tipoInput === 'placa'">
+            <label class="input-label">Placa do veículo</label>
+            <input class="consulta-input placa-input" type="text" placeholder="ABC-1234" maxlength="8"
+                   [value]="estadoAtual.input"
+                   (input)="aplicarMascaraPlaca($event, 'manutencoes')"
+                   (keyup.enter)="consultar()" />
+          </ng-container>
+        </div>
+
+        <!-- Campo de entrada: histórico (placa fixo) -->
+        <div class="input-group" *ngIf="abaSelecionada === 'historico'">
+          <label class="input-label">Placa do veículo</label>
+          <input class="consulta-input placa-input" type="text" placeholder="ABC-1234" maxlength="8"
+                 [value]="estadoAtual.input"
+                 (input)="aplicarMascaraPlaca($event, 'historico')"
+                 (keyup.enter)="consultar()" />
+        </div>
+
+        <!-- Erro de validação -->
+        <p class="erro-msg" *ngIf="estadoAtual.erro">{{ estadoAtual.erro }}</p>
+
+        <!-- Botão consultar -->
+        <button class="btn-consultar" (click)="consultar()" [disabled]="estadoAtual.carregando">
+          <span *ngIf="!estadoAtual.carregando">Consultar</span>
+          <span *ngIf="estadoAtual.carregando" class="loading-dots">Consultando</span>
+        </button>
+
+        <!-- ── Resultados: Serviços ── -->
+        <div class="resultados" *ngIf="abaSelecionada === 'servicos' && estados.servicos.consultou">
+          <div class="resultados-header">
+            <span class="resultados-count">{{ resultadosServicos.length }} resultado(s)</span>
+          </div>
+          <p class="sem-dados" *ngIf="resultadosServicos.length === 0">
+            Nenhum serviço encontrado para este CPF.
+          </p>
+          <div class="resultado-card" *ngFor="let s of resultadosServicos">
+            <div class="resultado-top">
+              <span class="resultado-placa">{{ s.placa }}</span>
+              <span class="status-badge" [class]="badgeServico(s.statusId)">{{ s.status }}</span>
+            </div>
+            <p class="resultado-veiculo">{{ s.veiculo }}</p>
+            <p class="resultado-desc">{{ s.descricaoProblema }}</p>
+            <div class="resultado-row">
+              <span class="resultado-label">Entrada</span>
+              <span class="resultado-val">{{ s.dataEntrada }}</span>
+            </div>
+            <div class="resultado-row" *ngIf="s.dataConclusao">
+              <span class="resultado-label">Conclusão</span>
+              <span class="resultado-val">{{ s.dataConclusao }}</span>
+            </div>
+            <div class="resultado-row" *ngIf="s.valorTotal > 0">
+              <span class="resultado-label">Valor</span>
+              <span class="resultado-val resultado-valor">{{ s.valorTotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+            </div>
+            <p class="resultado-obs" *ngIf="s.observacoes">{{ s.observacoes }}</p>
+            <button class="btn-pix" *ngIf="s.valorTotal > 0 && s.statusId !== 5"
+                    (click)="abrirPixServico(s)"
+                    [disabled]="pixCarregandoId === s.id">
+              {{ pixCarregandoId === s.id ? 'Gerando...' : 'Pagar com Pix' }}
+            </button>
+            <p class="pix-erro-inline" *ngIf="pixErro && pixCarregandoId === null">{{ pixErro }}</p>
+          </div>
+        </div>
+
+        <!-- ── Resultados: Ordens ── -->
+        <div class="resultados" *ngIf="abaSelecionada === 'ordens' && estados.ordens.consultou">
+          <div class="resultados-header">
+            <span class="resultados-count">{{ resultadosOrdens.length }} resultado(s)</span>
+          </div>
+          <p class="sem-dados" *ngIf="resultadosOrdens.length === 0">
+            Nenhuma ordem de serviço aberta encontrada.
+          </p>
+          <div class="resultado-card" *ngFor="let s of resultadosOrdens">
+            <div class="resultado-top">
+              <span class="resultado-placa">{{ s.placa }}</span>
+              <span class="status-badge" [class]="badgeServico(s.statusId)">{{ s.status }}</span>
+            </div>
+            <p class="resultado-veiculo">{{ s.veiculo }}</p>
+            <p class="resultado-desc">{{ s.descricaoProblema }}</p>
+            <div class="resultado-row">
+              <span class="resultado-label">Abertura</span>
+              <span class="resultado-val">{{ s.dataEntrada }}</span>
+            </div>
+            <div class="resultado-row" *ngIf="s.servicosRealizados">
+              <span class="resultado-label">Serviços</span>
+              <span class="resultado-val">{{ s.servicosRealizados }}</span>
+            </div>
+            <div class="resultado-row" *ngIf="s.valorTotal > 0">
+              <span class="resultado-label">Valor</span>
+              <span class="resultado-val resultado-valor">{{ s.valorTotal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+            </div>
+            <p class="resultado-obs" *ngIf="s.observacoes">{{ s.observacoes }}</p>
+            <button class="btn-pix" *ngIf="s.valorTotal > 0"
+                    (click)="abrirPixServico(s)"
+                    [disabled]="pixCarregandoId === s.id">
+              {{ pixCarregandoId === s.id ? 'Gerando...' : 'Pagar com Pix' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Resultados: Manutenções ── -->
+        <div class="resultados" *ngIf="abaSelecionada === 'manutencoes' && estados.manutencoes.consultou">
+          <div class="resultados-header">
+            <span class="resultados-count">{{ resultadosManutencoes.length }} resultado(s)</span>
+          </div>
+          <p class="sem-dados" *ngIf="resultadosManutencoes.length === 0">
+            Nenhuma manutenção encontrada.
+          </p>
+          <div class="resultado-card" *ngFor="let m of resultadosManutencoes">
+            <div class="resultado-top">
+              <span class="resultado-placa">{{ m.placa }}</span>
+              <span class="status-badge" [class]="badgeManutencao(m.statusId)">{{ m.status }}</span>
+            </div>
+            <p class="resultado-veiculo">{{ m.veiculo }}</p>
+            <p class="resultado-desc">{{ m.tipoManutencao }}</p>
+            <div class="resultado-row">
+              <span class="resultado-label">Próxima previsão</span>
+              <span class="resultado-val">{{ m.dataPrevistaProximaManutencao }}</span>
+            </div>
+            <div class="resultado-row" *ngIf="m.quilometragemProximaManutencao">
+              <span class="resultado-label">Km previsto</span>
+              <span class="resultado-val">{{ m.quilometragemProximaManutencao | number }} km</span>
+            </div>
+            <p class="resultado-obs" *ngIf="m.observacoes">{{ m.observacoes }}</p>
+          </div>
+        </div>
+
+        <!-- ── Resultados: Histórico ── -->
+        <div class="resultados" *ngIf="abaSelecionada === 'historico' && estados.historico.consultou">
+          <div class="resultados-header">
+            <span class="resultados-count">{{ resultadosHistorico.length }} manutenção(ões) realizada(s)</span>
+          </div>
+          <p class="sem-dados" *ngIf="resultadosHistorico.length === 0">
+            Nenhuma manutenção realizada encontrada para esta placa.
+          </p>
+          <div class="resultado-card" *ngFor="let m of resultadosHistorico">
+            <div class="resultado-top">
+              <span class="resultado-placa">{{ m.placa }}</span>
+              <span class="status-badge badge-realizada">{{ m.status }}</span>
+            </div>
+            <p class="resultado-veiculo">{{ m.veiculo }}</p>
+            <p class="resultado-desc">{{ m.tipoManutencao }}</p>
+            <div class="resultado-row">
+              <span class="resultado-label">Realizada em</span>
+              <span class="resultado-val">{{ m.dataUltimaManutencao }}</span>
+            </div>
+            <p class="resultado-obs" *ngIf="m.observacoes">{{ m.observacoes }}</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Diferenciais -->
+  <section class="differentials-section">
+    <div class="container">
+      <h2 class="section-title">Por que confiar na AutoGestor Oficinas?</h2>
+      <div class="differentials-grid">
+        <div class="differential-card">
+          <h3>👨‍🔧 Profissionais Qualificados</h3>
+          <p>Equipe com anos de experiência e certificações atualizadas</p>
+        </div>
+        <div class="differential-card">
+          <h3>🔧 Diagnóstico Moderno</h3>
+          <p>Equipamentos de última geração para identificação precisa de problemas</p>
+        </div>
+        <div class="differential-card">
+          <h3>⚡ Rapidez no Atendimento</h3>
+          <p>Agilidade no diagnóstico e execução dos serviços</p>
+        </div>
+        <div class="differential-card">
+          <h3>💵 Preços Justos</h3>
+          <p>Orçamentos transparentes e condições de pagamento facilitadas</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contato -->
+  <section class="contact-section">
+    <div class="container">
+      <h2 class="section-title">Fale Conosco</h2>
+      <div class="contact-content">
+
+        <!-- Info + WhatsApp -->
+        <div class="contact-info">
+          <h3>Visite Nossa Oficina</h3>
+          <div class="info-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Av. das Oficinas, 1000 - Centro, Sao Paulo - SP, 01000-000</span>
+          </div>
+          <div class="info-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.25h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>(11) 4000-0000</span>
+          </div>
+          <div class="info-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>contato&#64;autogestor.local</span>
+          </div>
+
+          <a class="whatsapp-btn" href="https://wa.me/551140000000?text=Ola!%20Gostaria%20de%20agendar%20um%20servico." target="_blank" rel="noopener">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
+            </svg>
+            Chamar no WhatsApp
+          </a>
+
+          <div class="contact-hours">
+            <h3>Horário de Funcionamento</h3>
+            <p><strong>Segunda a Sexta:</strong> 8h às 12h · 13h30 às 18h</p>
+            <p><strong>Sábado:</strong> 8h às 12h</p>
+            <p><strong>Domingo:</strong> Fechado</p>
+          </div>
+        </div>
+
+        <!-- Mapa -->
+        <div class="contact-map">
+          <iframe
+            src="https://maps.google.com/maps?q=Av.+Paulista,+1000,+Sao+Paulo,+SP&output=embed&hl=pt-BR&z=16"
+            width="100%"
+            height="100%"
+            style="border:0; border-radius:14px;"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Localização AutoGestor Oficinas">
+          </iframe>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ─── Modal PIX ─────────────────────────────────────────────────────────── -->
+<app-pix-modal
+  [pixData]="pixDados"
+  [visible]="pixModalVisivel"
+  (fechar)="fecharPixModal()">
+</app-pix-modal>
+
+<!-- ─── Modal Agendamento ──────────────────────────────────────────────────── -->
+<div class="ag-modal-overlay" *ngIf="modalAgendamentoAberto" (click)="fecharModalAgendamento()">
+  <div class="ag-modal" (click)="$event.stopPropagation()">
+
+    <button class="ag-modal-close" (click)="fecharModalAgendamento()" aria-label="Fechar">✕</button>
+
+    <!-- Etapa 1 -->
+    <ng-container *ngIf="agStep === 1">
+      <div class="ag-modal-header">
+        <h2>Solicitar Agendamento</h2>
+        <p>Preencha os campos abaixo e pronto — sem burocracia.</p>
+      </div>
+      <div class="ag-modal-body">
+        <div class="ag-row">
+          <div class="ag-field">
+            <label>Seu Nome *</label>
+            <input type="text" placeholder="Nome completo" [(ngModel)]="ag1.nome" />
+          </div>
+          <div class="ag-field">
+            <label>CPF *</label>
+            <input type="text" placeholder="000.000.000-00" maxlength="14"
+              [value]="ag1.cpf"
+              (input)="aplicarMascaraCpfForm($event)"
+              (blur)="buscarClientePorCpf()" />
+            <span class="lookup-ok" *ngIf="clienteEncontrado">✔ Já é nosso cliente</span>
+          </div>
+        </div>
+        <div class="ag-row">
+          <div class="ag-field">
+            <label>Tipo de Serviço *</label>
+            <select [(ngModel)]="ag1.tipoServico">
+              <option value="">Selecione...</option>
+              <option>Troca de óleo</option>
+              <option>Revisão geral</option>
+              <option>Freios</option>
+              <option>Sistema elétrico</option>
+              <option>Suspensão</option>
+              <option>Motor</option>
+              <option>Ar condicionado</option>
+              <option>Diagnóstico</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="ag-field">
+            <label>Data Desejada *</label>
+            <input type="date" [(ngModel)]="ag1.dataDesejada" (change)="onDataAgendamentoChange()" />
+          </div>
+          <div class="ag-field">
+            <label>Horário</label>
+            <select [(ngModel)]="ag1.horarioDesejado" [disabled]="!ag1.dataDesejada || domingoSelecionado">
+              <option value="">{{ domingoSelecionado ? 'Fechado aos domingos' : 'Sem preferência' }}</option>
+              <option *ngFor="let h of horariosDisponiveis" [value]="h">{{ h }}</option>
+            </select>
+            <small class="ag-aviso" *ngIf="domingoSelecionado">Não atendemos aos domingos. Escolha outra data.</small>
+          </div>
+        </div>
+        <p class="ag-erro" *ngIf="agErro">{{ agErro }}</p>
+      </div>
+      <div class="ag-modal-footer">
+        <button class="ag-btn-secundario" (click)="fecharModalAgendamento()">Cancelar</button>
+        <button class="ag-btn-primario" (click)="enviarEtapa1()" [disabled]="agEnviando">
+          {{ agEnviando ? 'Enviando...' : 'Solicitar →' }}
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Etapa 2 -->
+    <ng-container *ngIf="agStep === 2">
+      <div class="ag-modal-header">
+        <div class="ag-check-inline">✔</div>
+        <h2>Solicitação enviada!</h2>
+        <p>Quer adicionar mais informações? <span class="opc">Opcional — pode pular.</span></p>
+      </div>
+      <div class="ag-modal-body">
+        <div class="ag-row">
+          <div class="ag-field">
+            <label>WhatsApp / Telefone</label>
+            <input type="tel" placeholder="(45) 99999-9999" maxlength="15"
+              [value]="ag2.telefone"
+              (input)="aplicarMascaraTelefoneForm($event)" />
+          </div>
+        </div>
+        <div class="ag-row">
+          <div class="ag-field">
+            <label>Placa do Veículo</label>
+            <input type="text" placeholder="ABC-1234" maxlength="8"
+              [value]="ag2.placa"
+              (input)="aplicarMascaraPlacaForm($event)" />
+          </div>
+          <div class="ag-field">
+            <label>Marca / Modelo</label>
+            <input type="text" placeholder="Ex: Honda Civic" [(ngModel)]="ag2.modelo" />
+          </div>
+        </div>
+        <div class="ag-field">
+          <label>Descrição do Problema</label>
+          <textarea rows="2" placeholder="Descreva o que está acontecendo..." [(ngModel)]="ag2.descricaoProblema"></textarea>
+        </div>
+        <p class="ag-erro" *ngIf="ag2Erro">{{ ag2Erro }}</p>
+      </div>
+      <div class="ag-modal-footer">
+        <button class="ag-btn-secundario" (click)="pularEtapa2()">Pular</button>
+        <button class="ag-btn-primario" (click)="enviarEtapa2()" [disabled]="ag2Enviando">
+          {{ ag2Enviando ? 'Salvando...' : 'Salvar e Finalizar' }}
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Sucesso -->
+    <ng-container *ngIf="agStep === 'sucesso'">
+      <div class="ag-modal-sucesso">
+        <div class="ag-check-grande">✔</div>
+        <h2>Tudo certo!</h2>
+        <p>Seu agendamento foi registrado.<br>Em breve entraremos em contato para confirmar.</p>
+        <button class="ag-btn-primario" (click)="fecharModalAgendamento()">Fechar</button>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

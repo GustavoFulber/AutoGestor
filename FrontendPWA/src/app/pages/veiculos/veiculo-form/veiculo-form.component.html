@@ -1,0 +1,176 @@
+<div class="veiculo-form-container">
+  <div class="form-header">
+    <h1>{{ pageTitle }}</h1>
+    <p>Preencha os dados do veículo abaixo</p>
+  </div>
+
+  <!-- Loading Messages -->
+  <div *ngIf="loading || loadingClientes" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>{{ loading ? 'Carregando veículo...' : 'Carregando clientes...' }}</p>
+  </div>
+
+  <!-- Error Messages -->
+  <div *ngIf="error" class="message error" (click)="clearMessages()">
+    <span class="close-btn">&times;</span>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Success Messages -->
+  <div *ngIf="success" class="message success" (click)="clearMessages()">
+    <span class="close-btn">&times;</span>
+    <p>{{ success }}</p>
+  </div>
+
+  <!-- Form -->
+  <form *ngIf="!loading && !loadingClientes" class="veiculo-form" (ngSubmit)="onSubmit()">
+    <div class="form-grid">
+      <!-- Basic Information Section -->
+      <div class="form-section">
+        <h2>Informações Básicas</h2>
+        
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="clienteId">Cliente *</label>
+            <select 
+              id="clienteId" 
+              name="clienteId" 
+              [(ngModel)]="veiculo.clienteId" 
+              required
+              class="form-control">
+              <option value="">Selecione um cliente</option>
+              <option *ngFor="let cliente of clientes" [value]="cliente.id">
+                {{ cliente.nome }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="placa">Placa *</label>
+            <input 
+              type="text" 
+              id="placa" 
+              name="placa" 
+              [(ngModel)]="veiculo.placa" 
+              placeholder="ABC-1234"
+              required
+              maxlength="8"
+              (input)="onPlacaChange($event)"
+              class="form-control">
+            <small class="form-hint">Formato: ABC-1234 ou ABC1D23</small>
+          </div>
+
+          <div class="form-group">
+            <label for="ano">Ano *</label>
+            <input 
+              type="number" 
+              id="ano" 
+              name="ano" 
+              [(ngModel)]="veiculo.ano" 
+              [min]="1900" 
+              [max]="maxAno"
+              required
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="marca">Marca *</label>
+            <input 
+              type="text" 
+              id="marca" 
+              name="marca" 
+              [(ngModel)]="veiculo.marca" 
+              placeholder="Ex: Volkswagen"
+              required
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="modelo">Modelo *</label>
+            <input 
+              type="text" 
+              id="modelo" 
+              name="modelo" 
+              [(ngModel)]="veiculo.modelo" 
+              placeholder="Ex: Gol"
+              required
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cor">Cor</label>
+            <input
+              type="text"
+              id="cor"
+              name="cor"
+              [(ngModel)]="veiculo.cor"
+              placeholder="Ex: Preto"
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="quilometragemAtual">KM atual</label>
+            <input
+              type="number"
+              id="quilometragemAtual"
+              name="quilometragemAtual"
+              [(ngModel)]="veiculo.quilometragemAtual"
+              placeholder="Ex: 52000"
+              min="0"
+              class="form-control">
+            <small class="form-hint">Quilometragem atual do veículo (opcional)</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                id="ativo"
+                name="ativo"
+                [(ngModel)]="veiculo.ativo">
+              <span class="checkmark"></span>
+              Veículo ativo
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="onClearForm()"
+        [disabled]="loading">
+        <span class="btn-icon">🔄</span>
+        Limpar
+      </button>
+      
+      <button 
+        type="button" 
+        class="btn btn-outline" 
+        (click)="onCancel()"
+        [disabled]="loading">
+        <span class="btn-icon">❌</span>
+        Cancelar
+      </button>
+      
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="loading">
+        <span class="btn-icon">{{ loading ? '⏳' : '✅' }}</span>
+        {{ loading ? 'Salvando...' : submitButtonText }}
+      </button>
+    </div>
+  </form>
+</div>

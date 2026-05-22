@@ -1,0 +1,44 @@
+<app-public-header />
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-brand">
+      <img src="/logo.png" class="brand-logo-img" alt="AutoGestor Oficinas" />
+    </div>
+
+    <ng-container *ngIf="!sucesso">
+      <h1 class="auth-title">Recuperar Senha</h1>
+      <p class="auth-subtitle">Informe seu e-mail para receber as instruções</p>
+
+      <div class="alert-error" *ngIf="error">{{ error }}</div>
+
+      <div class="field">
+        <label class="field-label" for="email">E-mail</label>
+        <input id="email" type="email" class="field-input" [(ngModel)]="email"
+          placeholder="seu@email.com" autocomplete="email" />
+      </div>
+
+      <button type="button" class="btn-submit" (click)="enviar()" [disabled]="enviando">
+        <span *ngIf="!enviando">Enviar Instruções</span>
+        <span *ngIf="enviando" class="spinner-inline"></span>
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="sucesso">
+      <div class="sucesso-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00c864" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h1 class="auth-title">Verifique seu e-mail</h1>
+      <p class="auth-subtitle">Se o e-mail estiver cadastrado, você receberá as instruções de recuperação de senha em breve.</p>
+    </ng-container>
+
+    <div class="auth-footer">
+      <a routerLink="/login" class="link-voltar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Voltar para o login
+      </a>
+    </div>
+
+  </div>
+</div>

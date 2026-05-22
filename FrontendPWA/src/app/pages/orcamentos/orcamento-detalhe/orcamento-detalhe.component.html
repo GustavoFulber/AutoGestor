@@ -1,0 +1,736 @@
+<!-- Loading -->
+<div class="loading-state" *ngIf="carregando">
+  <div class="spinner"></div>
+  <span>Carregando orçamento...</span>
+</div>
+
+<!-- Erro fatal -->
+<div class="error-state" *ngIf="erro && !orcamento && !isNovo">
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <p>{{ erro }}</p>
+  <button class="btn-secondary" (click)="voltar()">Voltar</button>
+</div>
+
+<div class="page-container" *ngIf="!carregando && (!erro || orcamento || isNovo)">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <button class="btn-voltar" (click)="voltar()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Orçamentos
+    </button>
+    <div class="header-titulo">
+      <h1 class="page-title">
+        {{ isNovo ? 'Novo Orçamento' : (orcamento?.numero || ('Orçamento #' + orcamento?.id)) }}
+      </h1>
+      <span class="status-badge" *ngIf="orcamento" [ngClass]="getStatusClass(orcamento.status)">
+        {{ getStatusLabel(orcamento.status) }}
+      </span>
+    </div>
+    <div class="header-valor" *ngIf="orcamento">{{ formatarMoeda(orcamento.valorTotal) }}</div>
+  </div>
+
+  <!-- Alerta de sucesso -->
+  <div class="alert-success" *ngIf="mensagemSucesso">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    {{ mensagemSucesso }}
+  </div>
+
+  <!-- Aviso de status especial -->
+  <div class="alert-info" *ngIf="orcamento?.status === StatusOrcamento.ConvertidoEmOS">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    Este orçamento foi convertido em Ordem de Serviço.
+    <a class="link-os" (click)="abrirModalConversao()" *ngIf="orcamento?.ordemServicoId">Ver OS</a>
+  </div>
+
+  <!-- Ações principais -->
+  <div class="acoes-bar" *ngIf="!isNovo">
+    <button class="btn-salvar" (click)="salvar()" [disabled]="salvando || !podeEditar()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      {{ salvando ? 'Salvando...' : 'Salvar' }}
+    </button>
+    <button class="btn-whatsapp" (click)="enviarWhatsApp()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      WhatsApp
+    </button>
+    <button class="btn-pdf" (click)="exportarPDF()" [disabled]="gerandoPDF || gerandoPNG">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      {{ gerandoPDF ? 'Gerando PDF...' : 'PDF' }}
+    </button>
+    <button class="btn-png" (click)="exportarPNG()" [disabled]="gerandoPDF || gerandoPNG">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      {{ gerandoPNG ? 'Gerando...' : 'PNG' }}
+    </button>
+    <button class="btn-aprovar" (click)="abrirModalAprovacao()" *ngIf="podeAprovar()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Aprovar
+    </button>
+    <button class="btn-converter" (click)="abrirModalConversao()" *ngIf="podeConverter()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      {{ orcamento?.status === StatusOrcamento.ConvertidoEmOS ? 'Ver OS' : 'Converter em OS' }}
+    </button>
+    <button class="btn-cancelar-orcamento" (click)="cancelarOrcamento()" *ngIf="podeCancelar()">
+      Cancelar orçamento
+    </button>
+    <button class="btn-arquivar-orc" (click)="arquivarOrcamento()" *ngIf="podeArquivar()" title="Arquivar orçamento — oculta da lista, mantém no histórico">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+      Arquivar
+    </button>
+    <button class="btn-manutencao-orc" (click)="abrirModalManutencao()" *ngIf="orcamento?.veiculoId" title="Criar manutenção periódica para este veículo">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Manutenção
+    </button>
+  </div>
+
+  <div class="layout-grid">
+    <!-- Coluna principal -->
+    <div class="coluna-principal">
+
+      <!-- Seção: Cliente -->
+      <div class="secao">
+        <div class="secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Cliente <span class="opcional">(opcional)</span>
+        </div>
+        <div class="secao-body">
+          <div class="campo-grupo">
+            <label class="campo-label">
+              Selecionar cliente existente
+              <span class="label-loading" *ngIf="carregandoClientes">carregando...</span>
+            </label>
+            <select class="campo-input" [disabled]="!podeEditar() || carregandoClientes"
+              [ngModel]="form.clienteId"
+              (ngModelChange)="onClienteSelecionado($event)">
+              <option value="">{{ carregandoClientes ? 'Carregando clientes...' : '— Sem cliente —' }}</option>
+              <option *ngFor="let c of clientes" [value]="c.id">{{ c.nome }}{{ c.cpfCnpj ? ' — ' + c.cpfCnpj : '' }}</option>
+            </select>
+          </div>
+          <div class="campos-linha">
+            <div class="campo-grupo flex-2">
+              <label class="campo-label">Nome</label>
+              <input type="text" class="campo-input" [(ngModel)]="form.nomeCliente" [disabled]="!podeEditar()" placeholder="Nome do cliente" />
+            </div>
+            <div class="campo-grupo flex-1">
+              <label class="campo-label">Telefone/WhatsApp</label>
+              <input type="text" class="campo-input" [ngModel]="form.telefoneCliente" (ngModelChange)="form.telefoneCliente = formatarTelefone($event)" [disabled]="!podeEditar()" placeholder="(11) 99999-9999" />
+            </div>
+          </div>
+          <div class="campo-grupo">
+            <label class="campo-label">CPF/CNPJ</label>
+            <input type="text" class="campo-input" [class.campo-invalido]="form.cpfCnpjCliente && !cpfCnpjValido()"
+              [ngModel]="form.cpfCnpjCliente" (ngModelChange)="form.cpfCnpjCliente = formatarCpfCnpj($event)"
+              [disabled]="!podeEditar()" placeholder="000.000.000-00 ou 00.000.000/0000-00" />
+            <span class="campo-erro" *ngIf="form.cpfCnpjCliente && !cpfCnpjValido()">CPF deve ter 11 dígitos ou CNPJ 14 dígitos.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Veículo -->
+      <div class="secao">
+        <div class="secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/><circle cx="10" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+          Veículo <span class="opcional">(opcional)</span>
+        </div>
+        <div class="secao-body">
+          <div class="campo-grupo" *ngIf="veiculosDoCliente.length > 0">
+            <label class="campo-label">Selecionar veículo do cliente</label>
+            <select class="campo-input" [disabled]="!podeEditar()"
+              [ngModel]="form.veiculoId"
+              (ngModelChange)="onVeiculoSelecionado($event)">
+              <option value="">— Informar manualmente —</option>
+              <option *ngFor="let v of veiculosDoCliente" [value]="v.id">{{ v.placa }} — {{ v.marca }} {{ v.modelo }}</option>
+            </select>
+          </div>
+          <div class="campos-linha">
+            <div class="campo-grupo flex-1">
+              <label class="campo-label">Placa</label>
+              <input type="text" class="campo-input" [(ngModel)]="form.placa" [disabled]="!podeEditar()" placeholder="ABC-1234" style="text-transform: uppercase;" />
+            </div>
+            <div class="campo-grupo flex-2">
+              <label class="campo-label">Marca</label>
+              <input type="text" class="campo-input" [(ngModel)]="form.marcaVeiculo" [disabled]="!podeEditar()" placeholder="Ex: Toyota" />
+            </div>
+            <div class="campo-grupo flex-2">
+              <label class="campo-label">Modelo</label>
+              <input type="text" class="campo-input" [(ngModel)]="form.modeloVeiculo" [disabled]="!podeEditar()" placeholder="Ex: Corolla" />
+            </div>
+            <div class="campo-grupo flex-1">
+              <label class="campo-label">Ano</label>
+              <input type="number" class="campo-input" [(ngModel)]="form.anoVeiculo" [disabled]="!podeEditar()" placeholder="2020" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Peças/Produtos -->
+      <div class="secao">
+        <div class="secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          Peças / Produtos
+          <button class="btn-add-item" (click)="abrirModalPeca()" *ngIf="podeEditar()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Adicionar
+          </button>
+        </div>
+        <div class="secao-body">
+          <div class="empty-items" *ngIf="!orcamento?.itensPeca?.length">
+            <p *ngIf="isNovo">Salve o orçamento ou clique em "Adicionar" para cadastrar peças.</p>
+            <p *ngIf="!isNovo">Nenhuma peça adicionada ao orçamento.</p>
+          </div>
+          <div class="item-row" *ngFor="let item of orcamento?.itensPeca">
+            <div class="item-info">
+              <span class="item-desc">{{ item.descricao }}</span>
+              <span class="item-ref" *ngIf="item.referencia">Ref: {{ item.referencia }}</span>
+              <span class="item-obs" *ngIf="item.observacao">{{ item.observacao }}</span>
+            </div>
+            <div class="item-calc">
+              <span class="item-qtd">{{ item.quantidade }}x</span>
+              <span class="item-unit">{{ formatarMoeda(item.valorUnitario) }}</span>
+              <span class="item-total">{{ formatarMoeda(item.valorTotal) }}</span>
+            </div>
+            <div class="item-actions" *ngIf="podeEditar()">
+              <button class="btn-item-edit" (click)="abrirModalPeca(item)" title="Editar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button class="btn-item-del" (click)="removerItemPeca(item)" title="Remover">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="subtotal-row" *ngIf="orcamento?.itensPeca?.length">
+            <span>Subtotal peças</span>
+            <span>{{ formatarMoeda(totalItensPeca()) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Serviços -->
+      <div class="secao">
+        <div class="secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Serviços
+          <button class="btn-add-item" (click)="abrirModalServico()" *ngIf="podeEditar()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Adicionar
+          </button>
+        </div>
+        <div class="secao-body">
+          <div class="empty-items" *ngIf="!orcamento?.itensServico?.length">
+            <p *ngIf="isNovo">Salve o orçamento ou clique em "Adicionar" para cadastrar serviços.</p>
+            <p *ngIf="!isNovo">Nenhum serviço adicionado ao orçamento.</p>
+          </div>
+          <div class="item-row" *ngFor="let item of orcamento?.itensServico">
+            <div class="item-info">
+              <span class="item-desc">{{ item.descricao }}</span>
+              <span class="item-obs" *ngIf="item.observacao">{{ item.observacao }}</span>
+            </div>
+            <div class="item-calc">
+              <span class="item-qtd">{{ item.quantidade }}x</span>
+              <span class="item-unit">{{ formatarMoeda(item.valorUnitario) }}</span>
+              <span class="item-total">{{ formatarMoeda(item.valorTotal) }}</span>
+            </div>
+            <div class="item-actions" *ngIf="podeEditar()">
+              <button class="btn-item-edit" (click)="abrirModalServico(item)" title="Editar">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button class="btn-item-del" (click)="removerItemServico(item)" title="Remover">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="subtotal-row" *ngIf="orcamento?.itensServico?.length">
+            <span>Subtotal serviços</span>
+            <span>{{ formatarMoeda(totalItensServico()) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Observações e condições -->
+      <div class="secao">
+        <div class="secao-titulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Observações e Condições
+        </div>
+        <div class="secao-body">
+          <div class="campo-grupo">
+            <label class="campo-label">Observação para o cliente (aparece no WhatsApp e PDF)</label>
+            <textarea class="campo-textarea" [(ngModel)]="form.observacaoCliente" [disabled]="!podeEditar()" rows="3"
+              placeholder="Ex: Valores sujeitos a alteração após desmontagem. Orçamento válido por 30 dias."></textarea>
+          </div>
+          <div class="campo-grupo">
+            <label class="campo-label">Observação interna (não enviada ao cliente)</label>
+            <textarea class="campo-textarea" [(ngModel)]="form.observacaoInterna" [disabled]="!podeEditar()" rows="2"
+              placeholder="Anotações internas..."></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Coluna lateral -->
+    <div class="coluna-lateral">
+
+      <!-- Resumo financeiro -->
+      <div class="secao" *ngIf="!isNovo">
+        <div class="secao-titulo">Resumo</div>
+        <div class="secao-body">
+          <div class="resumo-linha">
+            <span>Serviços</span>
+            <span>{{ formatarMoeda(orcamento?.totalServicos ?? 0) }}</span>
+          </div>
+          <div class="resumo-linha">
+            <span>Peças/Produtos</span>
+            <span>{{ formatarMoeda(orcamento?.totalPecas ?? 0) }}</span>
+          </div>
+          <div class="resumo-linha" *ngIf="orcamento?.desconto">
+            <span>Desconto</span>
+            <span class="desconto">- {{ formatarMoeda(orcamento?.desconto ?? 0) }}</span>
+          </div>
+          <div class="resumo-total">
+            <span>Total</span>
+            <span>{{ formatarMoeda(orcamento?.valorTotal ?? 0) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desconto -->
+      <div class="secao">
+        <div class="secao-titulo">Desconto</div>
+        <div class="secao-body">
+          <div class="campo-grupo">
+            <label class="campo-label">Valor do desconto (R$)</label>
+            <input type="number" class="campo-input" [(ngModel)]="form.desconto" [disabled]="!podeEditar()" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Validade -->
+      <div class="secao">
+        <div class="secao-titulo">Validade</div>
+        <div class="secao-body">
+          <div class="campo-grupo">
+            <label class="campo-label">Válido até</label>
+            <input type="date" class="campo-input" [(ngModel)]="form.dataValidade" [disabled]="!podeEditar()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Formas de pagamento -->
+      <div class="secao">
+        <div class="secao-titulo">Formas de Pagamento</div>
+        <div class="secao-body">
+          <div class="formas-grid">
+            <button class="forma-btn" *ngFor="let f of formasPagamentoOpcoes"
+              [class.ativa]="isFormaSelected(f)"
+              [disabled]="!podeEditar()"
+              (click)="toggleFormaPagamento(f)">
+              {{ f }}
+            </button>
+          </div>
+          <div class="formas-selecionadas" *ngIf="form.formasPagamento.length">
+            {{ form.formasPagamento.join(', ') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ações secundárias -->
+      <div class="secao" *ngIf="!isNovo">
+        <div class="secao-titulo">Compartilhar</div>
+        <div class="secao-body acoes-secundarias">
+          <button class="btn-acao-sec btn-copiar" (click)="copiarMensagem()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar mensagem
+          </button>
+          <button class="btn-acao-sec btn-pdf" (click)="exportarPDF()" [disabled]="gerandoPDF || gerandoPNG">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            {{ gerandoPDF ? 'Gerando PDF...' : 'Exportar PDF' }}
+          </button>
+          <button class="btn-acao-sec btn-png" (click)="exportarPNG()" [disabled]="gerandoPDF || gerandoPNG">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            {{ gerandoPNG ? 'Gerando imagem...' : 'Exportar PNG' }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Botão salvar (novo orçamento) -->
+  <div class="acoes-novo" *ngIf="isNovo">
+    <button class="btn-primary" (click)="salvar()" [disabled]="salvando">
+      {{ salvando ? 'Criando orçamento...' : 'Criar Orçamento' }}
+    </button>
+    <button class="btn-secondary" (click)="voltar()">Cancelar</button>
+  </div>
+
+</div>
+
+<!-- ═══ Modal: Adicionar Serviço ═══ -->
+<div class="modal-overlay" *ngIf="modalServicoAberto" (click)="fecharModalServico()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ editandoItemServico ? 'Editar Serviço' : 'Adicionar Serviço' }}</h3>
+      <button class="modal-close" (click)="fecharModalServico()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="campo-grupo autocomplete-wrap">
+        <label class="campo-label">Descrição *</label>
+        <input type="text" class="campo-input" [value]="itemServicoForm.descricao"
+          (input)="onDescricaoServicoChange($any($event.target).value)"
+          placeholder="Ex: Alinhamento e balanceamento" autofocus autocomplete="off" />
+        <div class="autocomplete-lista" *ngIf="sugestoesServico.length > 0">
+          <div class="autocomplete-item" *ngFor="let s of sugestoesServico" (mousedown)="selecionarSugestaoServico(s)">
+            <span class="ac-nome">{{ s.nome }}</span>
+            <span class="ac-valor" *ngIf="s.valorPadrao">{{ formatarMoeda(s.valorPadrao) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="campos-linha">
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Quantidade *</label>
+          <input type="number" class="campo-input" [(ngModel)]="itemServicoForm.quantidade" min="0.01" step="0.01" />
+        </div>
+        <div class="campo-grupo flex-2">
+          <label class="campo-label">Valor unitário (R$) *</label>
+          <input type="number" class="campo-input" [(ngModel)]="itemServicoForm.valorUnitario" min="0" step="0.01" />
+        </div>
+        <div class="campo-grupo flex-2">
+          <label class="campo-label">Total</label>
+          <div class="campo-readonly">
+            {{ formatarMoeda((itemServicoForm.quantidade || 0) * (itemServicoForm.valorUnitario || 0)) }}
+          </div>
+        </div>
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Observação</label>
+        <input type="text" class="campo-input" [(ngModel)]="itemServicoForm.observacao" placeholder="Opcional" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="fecharModalServico()">Cancelar</button>
+      <button class="btn-primary" (click)="salvarItemServico()" [disabled]="salvandoItem">
+        {{ salvandoItem ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: Adicionar Peça ═══ -->
+<div class="modal-overlay" *ngIf="modalPecaAberto" (click)="fecharModalPeca()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ editandoItemPeca ? 'Editar Peça' : 'Adicionar Peça/Produto' }}</h3>
+      <button class="modal-close" (click)="fecharModalPeca()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="campos-linha">
+        <div class="campo-grupo flex-3 autocomplete-wrap">
+          <label class="campo-label">Descrição *</label>
+          <input type="text" class="campo-input" [value]="itemPecaForm.descricao"
+            (input)="onDescricaoPecaChange($any($event.target).value)"
+            placeholder="Ex: Filtro de óleo" autocomplete="off" />
+          <div class="autocomplete-lista" *ngIf="sugestoesPeca.length > 0">
+            <div class="autocomplete-item" *ngFor="let p of sugestoesPeca" (mousedown)="selecionarSugestaoPeca(p)">
+              <span class="ac-nome">{{ p.nome }}</span>
+              <span class="ac-valor" *ngIf="p.valorPadrao">{{ formatarMoeda(p.valorPadrao) }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Referência</label>
+          <input type="text" class="campo-input" [(ngModel)]="itemPecaForm.referencia" placeholder="Opcional" />
+        </div>
+      </div>
+      <div class="campos-linha">
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Quantidade *</label>
+          <input type="number" class="campo-input" [(ngModel)]="itemPecaForm.quantidade" min="0.01" step="0.01" />
+        </div>
+        <div class="campo-grupo flex-2">
+          <label class="campo-label">Valor unitário (R$) *</label>
+          <input type="number" class="campo-input" [(ngModel)]="itemPecaForm.valorUnitario" min="0" step="0.01" />
+        </div>
+        <div class="campo-grupo flex-2">
+          <label class="campo-label">Total</label>
+          <div class="campo-readonly">
+            {{ formatarMoeda((itemPecaForm.quantidade || 0) * (itemPecaForm.valorUnitario || 0)) }}
+          </div>
+        </div>
+      </div>
+      <div class="campo-grupo">
+        <label class="campo-label">Observação</label>
+        <input type="text" class="campo-input" [(ngModel)]="itemPecaForm.observacao" placeholder="Opcional" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="fecharModalPeca()">Cancelar</button>
+      <button class="btn-primary" (click)="salvarItemPeca()" [disabled]="salvandoItem">
+        {{ salvandoItem ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: Aprovar ═══ -->
+<div class="modal-overlay" *ngIf="modalAprovacaoAberto" (click)="modalAprovacaoAberto = false">
+  <div class="modal-box modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Aprovar Orçamento</h3>
+    </div>
+    <div class="modal-body">
+      <p>Deseja aprovar este orçamento? Após aprovado, você poderá convertê-lo em Ordem de Serviço.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="modalAprovacaoAberto = false">Cancelar</button>
+      <button class="btn-primary" (click)="confirmarAprovacao()">Aprovar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: Converter em OS ═══ -->
+<div class="modal-overlay" *ngIf="modalConversaoAberto" (click)="modalConversaoAberto = false">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Converter em Ordem de Serviço</h3>
+      <button class="modal-close" (click)="modalConversaoAberto = false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-descricao">Confirme os dados obrigatórios para criar a Ordem de Serviço.</p>
+
+      <!-- Cliente para OS -->
+      <div class="secao-modal">
+        <strong>Cliente *</strong>
+        <div class="campo-grupo" style="margin-top:.5rem">
+          <label class="campo-label">Selecionar cliente existente</label>
+          <select class="campo-input"
+            [ngModel]="conversaoForm.clienteId"
+            (ngModelChange)="onConversaoClienteSelecionado($event)">
+            <option value="">— Novo cliente —</option>
+            <option *ngFor="let c of clientes" [value]="c.id">{{ c.nome }}</option>
+          </select>
+        </div>
+        <div class="campos-linha">
+          <div class="campo-grupo flex-2">
+            <label class="campo-label">Nome *</label>
+            <input type="text" class="campo-input" [(ngModel)]="conversaoForm.nomeCliente" placeholder="Nome completo" />
+          </div>
+          <div class="campo-grupo flex-1">
+            <label class="campo-label">Telefone</label>
+            <input type="text" class="campo-input" [(ngModel)]="conversaoForm.telefoneCliente" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Veículo para OS -->
+      <div class="secao-modal">
+        <strong>Veículo *</strong>
+        <div class="campo-grupo" style="margin-top:.5rem" *ngIf="(veiculosConversao.length || veiculosDoCliente.length)">
+          <label class="campo-label">Selecionar veículo</label>
+          <select class="campo-input"
+            [ngModel]="conversaoForm.veiculoId"
+            (ngModelChange)="onConversaoVeiculoSelecionado($event)">
+            <option value="">— Novo veículo —</option>
+            <option *ngFor="let v of (veiculosConversao.length ? veiculosConversao : veiculosDoCliente)" [value]="v.id">
+              {{ v.placa }} — {{ v.marca }} {{ v.modelo }}
+            </option>
+          </select>
+        </div>
+        <div class="campos-linha">
+          <div class="campo-grupo flex-1">
+            <label class="campo-label">Placa *</label>
+            <input type="text" class="campo-input" [(ngModel)]="conversaoForm.placa" placeholder="ABC-1234" style="text-transform:uppercase" />
+          </div>
+          <div class="campo-grupo flex-2">
+            <label class="campo-label">Marca</label>
+            <input type="text" class="campo-input" [(ngModel)]="conversaoForm.marcaVeiculo" />
+          </div>
+          <div class="campo-grupo flex-2">
+            <label class="campo-label">Modelo</label>
+            <input type="text" class="campo-input" [(ngModel)]="conversaoForm.modeloVeiculo" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="modalConversaoAberto = false">Cancelar</button>
+      <button class="btn-primary" (click)="confirmarConversao()" [disabled]="convertendo">
+        {{ convertendo ? 'Criando OS...' : 'Criar Ordem de Serviço' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Modal: Manutenção Periódica ═══ -->
+<div class="modal-overlay" *ngIf="modalManutencaoAberto" (click)="modalManutencaoAberto = false">
+  <div class="modal-box modal-man-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Nova Manutenção Periódica</h3>
+      <button class="modal-close" (click)="modalManutencaoAberto = false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-man-hint">Pré-preenchido com 6 meses e 5.000 km. Ajuste se necessário.</p>
+      <div class="campo-grupo">
+        <label class="campo-label">Tipo de manutenção *</label>
+        <input type="text" class="campo-input" [(ngModel)]="formManutencao.tipoManutencao" placeholder="Ex: Troca de óleo, Revisão, Freios..." autofocus />
+      </div>
+      <div class="campos-linha">
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Data da última manutenção</label>
+          <input type="date" class="campo-input" [(ngModel)]="formManutencao.dataUltimaManutencao" />
+        </div>
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Intervalo (dias)</label>
+          <input type="number" class="campo-input" [(ngModel)]="formManutencao.periodicidadeDias" min="0" />
+        </div>
+      </div>
+      <div class="campos-linha">
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Intervalo (km)</label>
+          <input type="number" class="campo-input" [(ngModel)]="formManutencao.intervaloKm" min="0" />
+        </div>
+        <div class="campo-grupo flex-1">
+          <label class="campo-label">Aviso antecipado (km)</label>
+          <input type="number" class="campo-input" [(ngModel)]="formManutencao.kmAvisoAntecipado" min="0" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="modalManutencaoAberto = false">Cancelar</button>
+      <button class="btn-primary" (click)="criarManutencaoPeriodica()" [disabled]="salvandoManutencao">
+        {{ salvandoManutencao ? 'Criando...' : 'Criar Manutenção' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Template de impressão / PDF ═══ -->
+<div id="recibo-orcamento" *ngIf="orcamento" style="position:absolute;left:-9999px;top:0;width:700px;background:#fff;padding:32px;font-family:Arial,sans-serif;color:#222;">
+
+  <!-- Header empresa -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f766e;padding-bottom:16px;margin-bottom:20px;">
+    <div>
+      <div style="font-size:20px;font-weight:700;color:#0f766e;">{{ empresa?.nomeEmpresa || 'AutoGestor Oficinas' }}</div>
+      <div style="font-size:12px;color:#555;margin-top:6px;" *ngIf="empresa?.endereco">{{ empresa!.endereco }}</div>
+      <div style="font-size:12px;color:#555;" *ngIf="empresa?.telefone">Tel: {{ empresa!.telefone }}</div>
+      <div style="font-size:12px;color:#555;" *ngIf="empresa?.whatsApp">WhatsApp: {{ empresa!.whatsApp }}</div>
+      <div style="font-size:12px;color:#555;" *ngIf="empresa?.email">{{ empresa!.email }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:18px;font-weight:700;letter-spacing:.04em;">ORÇAMENTO</div>
+      <div style="font-size:14px;color:#0f766e;font-weight:700;margin-top:2px;">{{ orcamento.numero }}</div>
+      <div style="font-size:12px;color:#777;margin-top:4px;">Emitido em: {{ formatarData(orcamento.dataCriacao) }}</div>
+      <div style="font-size:12px;color:#777;">Válido até: {{ formatarData(orcamento.dataValidade) }}</div>
+      <div style="margin-top:6px;padding:2px 10px;background:#0f766e;color:#fff;border-radius:4px;font-size:11px;display:inline-block;">{{ getStatusLabel(orcamento.status) }}</div>
+    </div>
+  </div>
+
+  <!-- Grid cliente / veículo -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+    <div style="background:#f8f8f8;border-radius:6px;padding:12px;" *ngIf="orcamento.nomeCliente">
+      <div style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;margin-bottom:6px;">Cliente</div>
+      <div style="font-size:14px;font-weight:600;">{{ orcamento.nomeCliente }}</div>
+      <div style="font-size:12px;color:#555;" *ngIf="orcamento.cpfCnpjCliente">{{ orcamento.cpfCnpjCliente }}</div>
+      <div style="font-size:12px;color:#555;" *ngIf="orcamento.telefoneCliente">Tel: {{ orcamento.telefoneCliente }}</div>
+    </div>
+    <div style="background:#f8f8f8;border-radius:6px;padding:12px;" *ngIf="orcamento.placa || orcamento.modeloVeiculo">
+      <div style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;margin-bottom:6px;">Veículo</div>
+      <div style="font-size:14px;font-weight:600;">{{ orcamento.marcaVeiculo }} {{ orcamento.modeloVeiculo }} {{ orcamento.anoVeiculo ? '(' + orcamento.anoVeiculo + ')' : '' }}</div>
+      <div style="font-size:12px;color:#555;" *ngIf="orcamento.placa">Placa: {{ orcamento.placa }}</div>
+    </div>
+  </div>
+
+  <!-- Tabela peças -->
+  <div *ngIf="orcamento.itensPeca?.length" style="margin-bottom:16px;">
+    <div style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;margin-bottom:8px;">Peças / Produtos</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:#222;color:#fff;">
+          <th style="padding:6px 8px;text-align:left;">Descrição</th>
+          <th style="padding:6px 8px;text-align:left;width:90px;">Referência</th>
+          <th style="padding:6px 8px;text-align:center;width:40px;">Qtd</th>
+          <th style="padding:6px 8px;text-align:right;width:85px;">Unit.</th>
+          <th style="padding:6px 8px;text-align:right;width:85px;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of orcamento.itensPeca; let idx = index" [style.background]="idx % 2 === 0 ? '#fff' : '#f5f5f5'">
+          <td style="padding:6px 8px;">{{ i.descricao }}<span *ngIf="i.observacao" style="color:#888;font-size:.8em;display:block">{{ i.observacao }}</span></td>
+          <td style="padding:6px 8px;color:#777;">{{ i.referencia || '—' }}</td>
+          <td style="padding:6px 8px;text-align:center;">{{ i.quantidade }}</td>
+          <td style="padding:6px 8px;text-align:right;">{{ formatarMoeda(i.valorUnitario) }}</td>
+          <td style="padding:6px 8px;text-align:right;">{{ formatarMoeda(i.valorTotal) }}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="4" style="padding:6px 8px;text-align:right;font-weight:600;">Subtotal peças</td><td style="padding:6px 8px;text-align:right;font-weight:600;">{{ formatarMoeda(orcamento.totalPecas) }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Tabela serviços -->
+  <div *ngIf="orcamento.itensServico?.length" style="margin-bottom:16px;">
+    <div style="font-size:11px;font-weight:700;color:#0f766e;text-transform:uppercase;margin-bottom:8px;">Serviços</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:#222;color:#fff;">
+          <th style="padding:6px 8px;text-align:left;">Descrição</th>
+          <th style="padding:6px 8px;text-align:center;width:40px;">Qtd</th>
+          <th style="padding:6px 8px;text-align:right;width:85px;">Unit.</th>
+          <th style="padding:6px 8px;text-align:right;width:85px;">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let i of orcamento.itensServico; let idx = index" [style.background]="idx % 2 === 0 ? '#fff' : '#f5f5f5'">
+          <td style="padding:6px 8px;">{{ i.descricao }}<span *ngIf="i.observacao" style="color:#888;font-size:.8em;display:block">{{ i.observacao }}</span></td>
+          <td style="padding:6px 8px;text-align:center;">{{ i.quantidade }}</td>
+          <td style="padding:6px 8px;text-align:right;">{{ formatarMoeda(i.valorUnitario) }}</td>
+          <td style="padding:6px 8px;text-align:right;">{{ formatarMoeda(i.valorTotal) }}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3" style="padding:6px 8px;text-align:right;font-weight:600;">Subtotal serviços</td><td style="padding:6px 8px;text-align:right;font-weight:600;">{{ formatarMoeda(orcamento.totalServicos) }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Totais -->
+  <div style="margin-left:auto;width:260px;margin-bottom:16px;">
+    <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;" *ngIf="orcamento.totalPecas">
+      <span style="color:#555;">Subtotal Peças</span><span>{{ formatarMoeda(orcamento.totalPecas) }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;" *ngIf="orcamento.totalServicos">
+      <span style="color:#555;">Subtotal Serviços</span><span>{{ formatarMoeda(orcamento.totalServicos) }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:#0f766e;" *ngIf="orcamento.desconto">
+      <span>Desconto</span><span>- {{ formatarMoeda(orcamento.desconto) }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:16px;font-weight:700;border-top:2px solid #222;margin-top:4px;">
+      <span>VALOR TOTAL</span><span style="color:#0f766e;">{{ formatarMoeda(orcamento.valorTotal) }}</span>
+    </div>
+  </div>
+
+  <!-- Pagamento e observações -->
+  <div style="background:#f8f8f8;border-radius:6px;padding:10px;margin-bottom:12px;font-size:12px;" *ngIf="orcamento.formasPagamento">
+    <strong>Formas de pagamento:</strong> {{ orcamento.formasPagamento }}
+  </div>
+  <div style="background:#fff8e1;border-left:3px solid #f59e0b;padding:10px;margin-bottom:12px;font-size:12px;border-radius:0 4px 4px 0;" *ngIf="orcamento.observacaoCliente">
+    <strong>Observações:</strong><br>{{ orcamento.observacaoCliente }}
+  </div>
+
+  <!-- Rodapé -->
+  <div style="border-top:1px solid #ddd;padding-top:12px;margin-top:8px;text-align:center;font-size:11px;color:#888;">
+    <div>Este orçamento é válido até {{ formatarData(orcamento.dataValidade) }}.</div>
+    <div *ngIf="empresa?.telefone || empresa?.whatsApp" style="margin-top:4px;">
+      Contato: {{ empresa?.telefone }}{{ empresa?.telefone && empresa?.whatsApp ? ' | ' : '' }}{{ empresa?.whatsApp ? 'WhatsApp: ' + empresa!.whatsApp : '' }}
+    </div>
+    <div *ngIf="empresa?.email" style="margin-top:2px;">{{ empresa!.email }}</div>
+  </div>
+</div>

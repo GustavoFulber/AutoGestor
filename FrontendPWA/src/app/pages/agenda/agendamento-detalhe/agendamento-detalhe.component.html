@@ -1,0 +1,143 @@
+<div class="modal-overlay" (click)="fechar()">
+  <div class="detalhe-sheet" (click)="$event.stopPropagation()">
+
+    <div class="detalhe-header">
+      <div class="header-status">
+        <span class="badge" [ngClass]="statusClass[agendamento.status]">
+          {{ statusLabels[agendamento.status] }}
+        </span>
+        <span class="data-hora">
+          {{ formatarData(agendamento.dataDesejada) }}
+          <span *ngIf="agendamento.horarioDesejado"> às {{ agendamento.horarioDesejado }}</span>
+          <span *ngIf="agendamento.horarioFim"> — {{ agendamento.horarioFim }}</span>
+        </span>
+      </div>
+      <button class="btn-close" (click)="fechar()">✕</button>
+    </div>
+
+    <div class="detalhe-body">
+
+      <!-- Cliente -->
+      <div class="info-block">
+        <div class="block-label">Cliente</div>
+        <div class="block-title">{{ agendamento.nome }}</div>
+        <div class="info-rows">
+          <div class="info-row" *ngIf="agendamento.cpf">
+            <span class="lbl">CPF</span>
+            <span>{{ agendamento.cpf }}</span>
+          </div>
+          <div class="info-row" *ngIf="agendamento.telefone">
+            <span class="lbl">Telefone</span>
+            <span>{{ agendamento.telefone }}</span>
+          </div>
+          <div class="info-row" *ngIf="agendamento.whatsApp">
+            <span class="lbl">WhatsApp</span>
+            <span>{{ agendamento.whatsApp }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Veículo -->
+      <div class="info-block">
+        <div class="block-label">Veículo</div>
+        <div class="block-title">{{ agendamento.placa || '—' }}</div>
+        <div class="info-rows">
+          <div class="info-row" *ngIf="agendamento.marca || agendamento.modelo">
+            <span class="lbl">Modelo</span>
+            <span>{{ agendamento.marca }} {{ agendamento.modelo }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Serviço -->
+      <div class="info-block">
+        <div class="block-label">Serviço</div>
+        <div class="block-title">{{ agendamento.tipoServico || '—' }}</div>
+        <div class="info-rows">
+          <div class="info-row" *ngIf="agendamento.descricaoProblema">
+            <span class="lbl">Descrição</span>
+            <span>{{ agendamento.descricaoProblema }}</span>
+          </div>
+          <div class="info-row" *ngIf="agendamento.observacoes">
+            <span class="lbl">Obs.</span>
+            <span>{{ agendamento.observacoes }}</span>
+          </div>
+          <div class="info-row" *ngIf="agendamento.servicoId">
+            <span class="lbl">OS</span>
+            <a [routerLink]="['/servicos', agendamento.servicoId]" class="os-link"
+              (click)="fechar()">#{{ agendamento.servicoId }}</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="form-erro" *ngIf="erro">{{ erro }}</div>
+
+    <!-- Ações -->
+    <div class="detalhe-acoes">
+      <button class="btn btn-confirmar" *ngIf="podeConfirmar" (click)="confirmar()" [disabled]="processando">
+        Confirmar
+      </button>
+      <button class="btn btn-editar" *ngIf="podeEditar" (click)="editar()" [disabled]="processando">
+        Editar
+      </button>
+      <button class="btn btn-reagendar" (click)="abrirReagendamento()" *ngIf="podeEditar" [disabled]="processando">
+        Reagendar
+      </button>
+      <button class="btn btn-os" *ngIf="podeCriarOS" (click)="criarOS()" [disabled]="processando">
+        Criar OS
+      </button>
+      <button class="btn btn-whatsapp" (click)="abrirWhatsApp()" [disabled]="processando">
+        WhatsApp
+      </button>
+      <button class="btn btn-cancelar" *ngIf="podeCancelar" (click)="abrirCancelamento()" [disabled]="processando">
+        Cancelar
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Sub-modal Cancelamento -->
+<div class="modal-overlay" *ngIf="modalCancelamento" (click)="modalCancelamento = false" style="z-index:1300">
+  <div class="sub-modal" (click)="$event.stopPropagation()">
+    <h3>Cancelar agendamento</h3>
+    <p class="sub-desc">{{ agendamento.nome }} — {{ formatarData(agendamento.dataDesejada) }}</p>
+    <div class="field">
+      <label>Motivo (opcional)</label>
+      <textarea class="modal-input" rows="3" [(ngModel)]="motivoCancelamento"
+        placeholder="Informe o motivo..."></textarea>
+    </div>
+    <div class="sub-actions">
+      <button class="btn btn-ghost" (click)="modalCancelamento = false">Voltar</button>
+      <button class="btn btn-cancelar" (click)="confirmarCancelamento()" [disabled]="processando">
+        Confirmar cancelamento
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Sub-modal Reagendamento -->
+<div class="modal-overlay" *ngIf="modalReagendamento" (click)="modalReagendamento = false" style="z-index:1300">
+  <div class="sub-modal" (click)="$event.stopPropagation()">
+    <h3>Reagendar</h3>
+    <p class="sub-desc">{{ agendamento.nome }}</p>
+    <div class="fields-grid">
+      <div class="field">
+        <label>Nova data *</label>
+        <input type="date" class="modal-input" [(ngModel)]="novaData" />
+      </div>
+      <div class="field">
+        <label>Novo horário</label>
+        <input type="time" class="modal-input" [(ngModel)]="novoHorario" />
+      </div>
+    </div>
+    <div class="sub-actions">
+      <button class="btn btn-ghost" (click)="modalReagendamento = false">Cancelar</button>
+      <button class="btn btn-confirmar" (click)="confirmarReagendamento()" [disabled]="processando">
+        Confirmar
+      </button>
+    </div>
+  </div>
+</div>

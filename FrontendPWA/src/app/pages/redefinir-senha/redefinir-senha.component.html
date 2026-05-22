@@ -1,0 +1,84 @@
+<app-public-header />
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-brand">
+      <img src="/logo.png" class="brand-logo-img" alt="AutoGestor Oficinas" />
+    </div>
+
+    <!-- Token inválido -->
+    <ng-container *ngIf="tokenValido === false">
+      <div class="erro-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      <h1 class="auth-title">Link inválido ou expirado</h1>
+      <p class="auth-subtitle">Este link de recuperação é inválido ou já foi utilizado. Solicite um novo link.</p>
+      <a routerLink="/recuperar-senha" class="btn-submit" style="text-decoration: none; text-align: center;">
+        Solicitar novo link
+      </a>
+    </ng-container>
+
+    <!-- Carregando validação -->
+    <ng-container *ngIf="tokenValido === null">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span>Validando link...</span>
+      </div>
+    </ng-container>
+
+    <!-- Formulário válido -->
+    <ng-container *ngIf="tokenValido === true && !sucesso">
+      <h1 class="auth-title">Redefinir Senha</h1>
+      <p class="auth-subtitle">Informe sua nova senha</p>
+
+      <div class="alert-error" *ngIf="error">{{ error }}</div>
+
+      <div class="field">
+        <label class="field-label">Nova Senha</label>
+        <div class="field-pw">
+          <input [type]="showSenha ? 'text' : 'password'" class="field-input" [(ngModel)]="novaSenha"
+            placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" (click)="showSenha = !showSenha">
+            <svg *ngIf="!showSenha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg *ngIf="showSenha" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Confirmar Nova Senha</label>
+        <div class="field-pw">
+          <input [type]="showConfirmar ? 'text' : 'password'" class="field-input" [(ngModel)]="confirmarSenha"
+            placeholder="Repita a senha" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" (click)="showConfirmar = !showConfirmar">
+            <svg *ngIf="!showConfirmar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg *ngIf="showConfirmar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-submit" (click)="redefinir()" [disabled]="enviando">
+        <span *ngIf="!enviando">Redefinir Senha</span>
+        <span *ngIf="enviando" class="spinner-inline"></span>
+      </button>
+    </ng-container>
+
+    <!-- Sucesso -->
+    <ng-container *ngIf="sucesso">
+      <div class="sucesso-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#00c864" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <h1 class="auth-title">Senha redefinida!</h1>
+      <p class="auth-subtitle">Sua senha foi alterada com sucesso. Redirecionando para o login...</p>
+    </ng-container>
+
+    <div class="auth-footer" *ngIf="tokenValido !== false">
+      <a routerLink="/login" class="link-voltar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Voltar para o login
+      </a>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,243 @@
+<div class="cliente-form-container">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="back-btn" (click)="onCancel()" aria-label="Voltar">
+          <span class="back-icon">←</span>
+        </button>
+        <div class="header-title">
+          <h1 class="page-title">{{ pageTitle }}</h1>
+          <p class="page-subtitle">Preencha os dados do cliente</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="clear-btn" (click)="onClearForm()" aria-label="Limpar formulário">
+          <span class="clear-icon">🔄</span>
+          <span class="clear-text">Limpar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Salvando cliente...</p>
+  </div>
+
+  <!-- Success Message -->
+  <div class="success-message" *ngIf="success">
+    <div class="success-icon">✅</div>
+    <p class="success-text">{{ success }}</p>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-message" *ngIf="error">
+    <div class="error-icon">⚠️</div>
+    <p class="error-text">{{ error }}</p>
+    <button class="error-close" (click)="clearMessages()" aria-label="Fechar mensagem">×</button>
+  </div>
+
+  <!-- Form -->
+  <main class="form-main" *ngIf="!loading">
+    <form class="cliente-form" (ngSubmit)="onSubmit()">
+      <!-- Basic Information -->
+      <section class="form-section">
+        <h2 class="section-title">Informações Básicas</h2>
+        
+        <div class="form-group">
+          <label for="nome" class="form-label required">
+            Nome Completo *
+          </label>
+          <input 
+            type="text" 
+            id="nome" 
+            name="nome" 
+            class="form-input"
+            [(ngModel)]="cliente.nome"
+            required
+            minlength="3"
+            placeholder="Digite o nome completo do cliente"
+            aria-describedby="nome-help"
+          >
+          <small id="nome-help" class="form-help">
+            Mínimo de 3 caracteres
+          </small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="telefone" class="form-label">
+              Telefone
+            </label>
+            <input 
+              type="tel" 
+              id="telefone" 
+              name="telefone" 
+              class="form-input"
+              [(ngModel)]="cliente.telefone"
+              (input)="onTelefoneChange($event)"
+              placeholder="(XX) XXXXX-XXXX"
+              aria-describedby="telefone-help"
+            >
+            <small id="telefone-help" class="form-help">
+              Formato: (XX) XXXXX-XXXX
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="whatsapp" class="form-label">
+              WhatsApp
+            </label>
+            <div class="input-with-button">
+              <input 
+                type="tel" 
+                id="whatsapp" 
+                name="whatsapp" 
+                class="form-input"
+                [(ngModel)]="cliente.whatsapp"
+                (input)="onWhatsAppChange($event)"
+                placeholder="(XX) XXXXX-XXXX"
+                aria-describedby="whatsapp-help"
+              >
+              <button 
+                type="button" 
+                class="copy-btn"
+                (click)="copyTelefoneToWhatsApp()"
+                aria-label="Copiar telefone para WhatsApp"
+                title="Copiar telefone para WhatsApp"
+              >
+                📋
+              </button>
+            </div>
+            <small id="whatsapp-help" class="form-help">
+              Deixe em branco se for igual ao telefone
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cpfCnpj" class="form-label">
+            CPF/CNPJ
+          </label>
+          <input 
+            type="text" 
+            id="cpfCnpj" 
+            name="cpfCnpj" 
+            class="form-input"
+            [(ngModel)]="cliente.cpfCnpj"
+            (input)="onCpfCnpjChange($event)"
+            placeholder="XXX.XXX.XXX-XX ou XX.XXX.XXX/XXXX-XX"
+            aria-describedby="cpfCnpj-help"
+          >
+          <small id="cpfCnpj-help" class="form-help">
+            Formato automático para CPF ou CNPJ
+          </small>
+        </div>
+      </section>
+
+      <!-- Address Information -->
+      <section class="form-section">
+        <h2 class="section-title">Endereço</h2>
+        
+        <div class="form-group">
+          <label for="endereco" class="form-label">
+            Endereço Completo
+          </label>
+          <textarea 
+            id="endereco" 
+            name="endereco" 
+            class="form-textarea"
+            [(ngModel)]="cliente.endereco"
+            rows="3"
+            placeholder="Rua, número, bairro, cidade, estado, CEP"
+            aria-describedby="endereco-help"
+          ></textarea>
+          <small id="endereco-help" class="form-help">
+            Informe o endereço completo para facilitar a localização
+          </small>
+        </div>
+      </section>
+
+      <!-- Additional Information -->
+      <section class="form-section">
+        <h2 class="section-title">Informações Adicionais</h2>
+        
+        <div class="form-group">
+          <label for="observacoes" class="form-label">
+            Observações
+          </label>
+          <textarea 
+            id="observacoes" 
+            name="observacoes" 
+            class="form-textarea"
+            [(ngModel)]="cliente.observacoes"
+            rows="4"
+            placeholder="Anotações importantes sobre o cliente, preferências, histórico, etc."
+            aria-describedby="observacoes-help"
+          ></textarea>
+          <small id="observacoes-help" class="form-help">
+            Informações úteis para o atendimento futuro
+          </small>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              name="ativo" 
+              class="form-checkbox"
+              [(ngModel)]="cliente.ativo"
+            >
+            <span class="checkbox-text">
+              Cliente ativo
+            </span>
+          </label>
+          <small class="form-help">
+            Desmarque para inativar o cliente temporariamente
+          </small>
+        </div>
+      </section>
+
+      <!-- Form Actions -->
+      <section class="form-actions">
+        <div class="actions-row">
+          <button type="button" class="btn btn-secondary" (click)="onCancel()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="loading">
+            <span class="btn-icon" *ngIf="!loading">💾</span>
+            <span class="btn-spinner" *ngIf="loading"></span>
+            <span class="btn-text">{{ submitButtonText }}</span>
+          </button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <!-- Form Tips -->
+  <aside class="form-tips" *ngIf="!loading">
+    <div class="tips-card">
+      <h3 class="tips-title">Dicas</h3>
+      <ul class="tips-list">
+        <li class="tips-item">
+          <span class="tips-icon">💡</span>
+          <span class="tips-text">Preencha pelo menos o nome do cliente</span>
+        </li>
+        <li class="tips-item">
+          <span class="tips-icon">📱</span>
+          <span class="tips-text">O WhatsApp é importante para comunicação rápida</span>
+        </li>
+        <li class="tips-item">
+          <span class="tips-icon">📍</span>
+          <span class="tips-text">Endereço facilita serviços de entrega ou visita</span>
+        </li>
+        <li class="tips-item">
+          <span class="tips-icon">📝</span>
+          <span class="tips-text">Observações ajudam no atendimento personalizado</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+</div>

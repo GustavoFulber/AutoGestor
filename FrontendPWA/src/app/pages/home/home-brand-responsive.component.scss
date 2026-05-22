@@ -1,0 +1,180 @@
+﻿.hero-brand-card {
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid rgba(15, 118, 110, 0.5);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(15, 118, 110, 0.1);
+  max-width: 320px;
+  width: 100%;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  animation: fadeIn 0.9s ease-out 0.2s both;
+
+  &:hover {
+    border-color: #0f766e;
+    box-shadow: 0 16px 40px rgba(15, 118, 110, 0.35), 0 0 60px rgba(15, 118, 110, 0.15);
+    transform: translateY(-4px);
+  }
+
+  .hero-brand-logo {
+    width: 150px;
+    height: auto;
+    margin: 0 auto 1.5rem;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(15, 118, 110, 0.3));
+    animation: floatY 4s ease-in-out 1.5s infinite;
+  }
+
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-top: 1.5rem;
+    border-top: 1px solid rgba(15, 118, 110, 0.3);
+    padding-top: 1.5rem;
+
+    .stat-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0f766e;
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.65);
+        margin-top: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 36px;
+      background: rgba(15, 118, 110, 0.3);
+      flex-shrink: 0;
+    }
+  }
+}
+
+
+@media (min-width: 1024px) {
+  .home-header {
+    .login-btn .login-label,
+    .ajuda-btn .ajuda-label {
+      display: inline;
+    }
+  }
+
+  .hero-section {
+    padding: 7rem 2rem 4rem;
+    text-align: left;
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .hero-right {
+      display: flex !important;
+      justify-content: center;
+      align-items: center;
+      margin-top: 0;
+    }
+
+    .hero-brand-card {
+      width: 100%;
+      max-width: none;
+      padding: 2.5rem;
+      animation: fadeSlideLeft 0.8s ease-out 0.2s both;
+
+      .hero-brand-logo {
+        width: 200px;
+        margin-bottom: 2rem;
+      }
+
+      .hero-stats .stat-item .stat-number { font-size: 1.8rem; }
+      .hero-stats .stat-divider { height: 40px; }
+    }
+
+    .hero-description {
+      margin-left: 0;
+      margin-right: 0;
+      max-width: 520px;
+    }
+
+    .cta-section {
+      justify-content: flex-start;
+
+      .cta-primary,
+      .cta-secondary {
+        flex: none;
+        min-width: unset;
+      }
+    }
+
+    .hero-title {
+      font-size: 3rem;
+    }
+
+    .services-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+
+      .service-item {
+        text-align: left;
+      }
+    }
+  }
+
+  .differentials-section {
+    padding: 5rem 2rem;
+
+    .section-title {
+      font-size: 2.5rem;
+    }
+
+    .differentials-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .contact-section {
+    padding: 5rem 2rem;
+
+    .section-title {
+      font-size: 2.5rem;
+    }
+
+    .contact-content {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+
+    .contact-map {
+      height: 420px;
+    }
+  }
+
+  .consulta-section {
+    .container {
+      max-width: 900px;
+    }
+
+    .consulta-tabs {
+      grid-template-columns: repeat(4, auto);
+      justify-content: flex-start;
+    }
+  }
+}

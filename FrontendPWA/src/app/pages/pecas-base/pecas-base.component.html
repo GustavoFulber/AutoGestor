@@ -1,0 +1,128 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">Peças Base</h1>
+        <p class="page-subtitle">Catálogo de peças do sistema</p>
+      </div>
+      <button class="add-btn" (click)="abrirNova()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nova Peça
+      </button>
+    </div>
+  </div>
+
+  <div class="alert-success" *ngIf="success">{{ success }}</div>
+  <div class="alert-error" *ngIf="error">{{ error }}</div>
+
+  <div class="search-section">
+    <input type="text" class="search-input" placeholder="Buscar por nome, referência ou categoria..."
+      [(ngModel)]="busca" (ngModelChange)="onSearch()" />
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <span>Carregando...</span>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && pecasFiltradas.length === 0">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    <p>Nenhuma peça encontrada</p>
+  </div>
+
+  <div class="table-wrapper" *ngIf="!loading && pecasFiltradas.length > 0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th class="hide-mobile">Referência</th>
+          <th class="hide-mobile">Categoria</th>
+          <th class="hide-mobile">Unidade</th>
+          <th>Valor Padrão</th>
+          <th class="col-actions">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of pecasFiltradas; trackBy: trackById">
+          <td>
+            <div class="item-nome">{{ p.nome }}</div>
+            <div class="item-sub hide-desktop">{{ p.referencia }}</div>
+          </td>
+          <td class="hide-mobile">{{ p.referencia || '—' }}</td>
+          <td class="hide-mobile">{{ p.categoria || '—' }}</td>
+          <td class="hide-mobile">{{ p.unidade || '—' }}</td>
+          <td>{{ p.valorPadrao | currency:'BRL':'symbol':'1.2-2' }}</td>
+          <td class="col-actions">
+            <button class="btn-icon" title="Editar" (click)="abrirEditar(p)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="btn-icon btn-danger" title="Excluir" (click)="excluir(p)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="modalAberto" (click)="fecharModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditing ? 'Editar Peça' : 'Nova Peça' }}</h2>
+      <button class="modal-close" (click)="fecharModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="alert-error" *ngIf="modalError">{{ modalError }}</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome *</label>
+          <input type="text" class="form-control" [(ngModel)]="pecaEditando.nome" placeholder="Nome da peça" />
+        </div>
+        <div class="form-group">
+          <label>Referência</label>
+          <input type="text" class="form-control" [(ngModel)]="pecaEditando.referencia" placeholder="Código/referência" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoria</label>
+          <input type="text" class="form-control" [(ngModel)]="pecaEditando.categoria" placeholder="Ex: Motor, Freios..." />
+        </div>
+        <div class="form-group">
+          <label>Unidade</label>
+          <input type="text" class="form-control" [(ngModel)]="pecaEditando.unidade" placeholder="Ex: un, L, kg..." />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Valor Padrão (R$)</label>
+        <input type="number" class="form-control" [(ngModel)]="pecaEditando.valorPadrao" min="0" step="0.01" />
+      </div>
+
+      <div class="form-group">
+        <label>Descrição</label>
+        <textarea class="form-control" [(ngModel)]="pecaEditando.descricao" rows="2" placeholder="Descrição opcional"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Observação Padrão</label>
+        <textarea class="form-control" [(ngModel)]="pecaEditando.observacaoPadrao" rows="2" placeholder="Observação padrão ao adicionar"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" (click)="salvar()" [disabled]="salvando">
+        <span *ngIf="!salvando">{{ isEditing ? 'Salvar Alterações' : 'Criar Peça' }}</span>
+        <span *ngIf="salvando" class="spinner-inline"></span>
+      </button>
+    </div>
+  </div>
+</div>

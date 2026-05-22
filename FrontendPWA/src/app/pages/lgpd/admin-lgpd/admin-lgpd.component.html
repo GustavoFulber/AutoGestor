@@ -1,0 +1,62 @@
+<div class="admin-lgpd-page">
+  <div class="page-header">
+    <a routerLink="/dashboard" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Voltar
+    </a>
+    <h1 class="page-title">Painel LGPD</h1>
+    <p class="page-sub">Solicitações de titulares de dados pessoais</p>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">Carregando...</div>
+
+  <div class="empty" *ngIf="!isLoading && solicitacoes.length === 0">
+    Nenhuma solicitação registrada.
+  </div>
+
+  <div class="solicitacao-card" *ngFor="let s of solicitacoes">
+    <div class="card-header">
+      <div class="card-info">
+        <span class="tipo">{{ s.tipoSolicitacao }}</span>
+        <span class="usuario">{{ s.nomeUsuario }}</span>
+      </div>
+      <span class="status" [class]="'status-' + s.statusValor">{{ s.status }}</span>
+    </div>
+
+    <p class="descricao">{{ s.descricao }}</p>
+
+    <div class="resposta-atual" *ngIf="s.resposta">
+      <strong>Resposta enviada:</strong> {{ s.resposta }}
+    </div>
+
+    <div class="card-footer">
+      <span class="data">{{ s.criadoEm | date:'dd/MM/yyyy HH:mm' }}</span>
+      <button
+        *ngIf="s.statusValor === StatusSolicitacao.Aberta || s.statusValor === StatusSolicitacao.EmAnalise"
+        class="btn-responder"
+        (click)="iniciarResposta(s.id)"
+      >
+        Responder
+      </button>
+    </div>
+
+    <!-- Formulário de resposta inline -->
+    <div class="resposta-form" *ngIf="respondendo === s.id">
+      <select class="field-select" [(ngModel)]="novoStatus">
+        <option [value]="StatusSolicitacao.EmAnalise">Em análise</option>
+        <option [value]="StatusSolicitacao.Concluida">Concluída</option>
+        <option [value]="StatusSolicitacao.RecusadaJustificadamente">Recusada (com justificativa)</option>
+      </select>
+      <textarea
+        class="field-textarea"
+        [(ngModel)]="respostaTexto"
+        placeholder="Digite a resposta ao titular..."
+        rows="3"
+      ></textarea>
+      <div class="resposta-actions">
+        <button class="btn-cancelar" (click)="cancelarResposta()">Cancelar</button>
+        <button class="btn-enviar" (click)="enviarResposta(s.id)" [disabled]="!respostaTexto.trim()">Enviar resposta</button>
+      </div>
+    </div>
+  </div>
+</div>

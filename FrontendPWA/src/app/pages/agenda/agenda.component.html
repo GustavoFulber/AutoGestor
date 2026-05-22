@@ -1,0 +1,231 @@
+<div class="agenda-page">
+
+  <!-- Cabeçalho -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1>Agenda</h1>
+    </div>
+    <div class="header-right">
+      <button class="btn-filtros" (click)="filtrosAbertos = !filtrosAbertos" [class.active]="temFiltrosAtivos">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filtros <span *ngIf="temFiltrosAtivos" class="filtro-dot"></span>
+      </button>
+      <button class="btn btn-novo" (click)="abrirNovoAgendamento()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Agendamento
+      </button>
+    </div>
+  </div>
+
+  <!-- Painel de filtros -->
+  <div class="filtros-panel" *ngIf="filtrosAbertos">
+    <div class="filtros-grid">
+      <div class="filtro-field">
+        <label>Status</label>
+        <select class="filtro-input" [(ngModel)]="filtroStatus">
+          <option value="">Todos</option>
+          <option value="1">Solicitado</option>
+          <option value="6">Agendado</option>
+          <option value="2">Confirmado</option>
+          <option value="3">Reagendado</option>
+          <option value="4">Cancelado</option>
+          <option value="5">Concluído</option>
+        </select>
+      </div>
+      <div class="filtro-field">
+        <label>Data início</label>
+        <input type="date" class="filtro-input" [(ngModel)]="filtroDataInicio" />
+      </div>
+      <div class="filtro-field">
+        <label>Data fim</label>
+        <input type="date" class="filtro-input" [(ngModel)]="filtroDataFim" />
+      </div>
+      <div class="filtro-field">
+        <label>Cliente / Placa</label>
+        <input type="text" class="filtro-input" [(ngModel)]="filtroBusca" placeholder="Nome ou placa..." />
+      </div>
+    </div>
+    <div class="filtros-actions">
+      <button class="btn-limpar" (click)="limparFiltros()">Limpar</button>
+      <button class="btn btn-novo" (click)="aplicarFiltros()">Aplicar</button>
+    </div>
+  </div>
+
+  <!-- Controles do calendário -->
+  <div class="calendar-controls">
+    <div class="nav-group">
+      <button class="btn-nav" (click)="prevPeriod()" aria-label="Anterior">‹</button>
+      <span class="calendar-title">{{ calendarTitle }}</span>
+      <button class="btn-nav" (click)="nextPeriod()" aria-label="Próximo">›</button>
+      <button class="btn-today" (click)="goToToday()">Hoje</button>
+    </div>
+    <div class="view-group">
+      <button class="btn-view" [class.active]="viewMode === 'month'" (click)="setViewMode('month')">Mês</button>
+      <button class="btn-view" [class.active]="viewMode === 'week'" (click)="setViewMode('week')">Semana</button>
+      <button class="btn-view" [class.active]="viewMode === 'day'" (click)="setViewMode('day')">Dia</button>
+    </div>
+  </div>
+
+  <!-- Loading / Erro -->
+  <div class="state-loading" *ngIf="isLoading">
+    <div class="spinner"></div>
+    Carregando agendamentos...
+  </div>
+  <div class="state-erro" *ngIf="!isLoading && erroCarregamento">
+    {{ erroCarregamento }}
+    <button class="btn-retry" (click)="carregarPeriodo()">Tentar novamente</button>
+  </div>
+
+  <div class="calendar-container" *ngIf="!isLoading && !erroCarregamento">
+
+    <!-- ═══════════════ VISUALIZAÇÃO MÊS ═══════════════ -->
+    <div class="calendar-month" *ngIf="viewMode === 'month'">
+      <div class="weekday-headers">
+        <div *ngFor="let d of diasSemana" class="weekday-header">{{ d }}</div>
+      </div>
+      <div class="month-grid">
+        <div *ngFor="let week of calendarWeeks" class="week-row">
+          <div *ngFor="let day of week"
+            class="day-cell"
+            [class.other-month]="!day.isCurrentMonth"
+            [class.today]="day.isToday"
+            [class.has-events]="day.agendamentos.length > 0"
+            (click)="clicarDia(day)">
+
+            <div class="day-number">
+              <span>{{ day.dayNumber }}</span>
+              <button class="btn-add-day" (click)="$event.stopPropagation(); abrirNovoAgendamento(day.dateStr)"
+                *ngIf="day.isCurrentMonth" title="Novo agendamento">+</button>
+            </div>
+
+            <div class="day-events">
+              <div *ngFor="let a of day.agendamentos | slice:0:3"
+                class="event-chip"
+                [ngClass]="statusClass2(a.status)"
+                [title]="chipTitle(a)"
+                (click)="abrirDetalhe(a, $event)">
+                <span class="chip-hora">{{ a.horarioDesejado }}</span>
+                <span class="chip-nome">{{ a.nome }}</span>
+              </div>
+              <div *ngIf="day.agendamentos.length > 3" class="event-more"
+                (click)="$event.stopPropagation(); clicarDia(day)">
+                +{{ day.agendamentos.length - 3 }} mais
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ VISUALIZAÇÃO SEMANA ═══════════════ -->
+    <div class="calendar-week" *ngIf="viewMode === 'week'">
+      <div class="week-cols">
+        <div *ngFor="let day of weekDays"
+          class="week-day-col"
+          [class.today]="day.isToday"
+          [class.weekend]="day.date.getDay() === 0 || day.date.getDay() === 6">
+
+          <div class="week-day-header" (click)="clicarDia(day)">
+            <span class="wdh-nome">{{ diasSemana[day.date.getDay()] }}</span>
+            <span class="wdh-num" [class.today-num]="day.isToday">{{ day.dayNumber }}</span>
+          </div>
+
+          <div class="week-day-events">
+            <div *ngIf="day.agendamentos.length === 0" class="week-empty"></div>
+            <div *ngFor="let a of day.agendamentos"
+              class="week-event"
+              [ngClass]="statusClass2(a.status)"
+              (click)="abrirDetalhe(a, $event)">
+              <span class="we-hora">{{ a.horarioDesejado }}</span>
+              <span class="we-nome">{{ a.nome }}</span>
+              <span class="we-placa">{{ a.placa }}</span>
+            </div>
+            <button class="btn-add-day btn-add-week" (click)="abrirNovoAgendamento(day.dateStr)">+</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ VISUALIZAÇÃO DIA ═══════════════ -->
+    <div class="calendar-day" *ngIf="viewMode === 'day'">
+      <div *ngIf="agendamentosDiaSelecionado.length === 0" class="empty-state">
+        Nenhum agendamento para este dia.
+        <button class="btn btn-novo btn-novo-sm" (click)="abrirNovoAgendamento(diaSelecionado ? (diaSelecionado.toISOString().substring(0,10)) : '')">
+          + Novo agendamento
+        </button>
+      </div>
+      <div class="day-list" *ngIf="agendamentosDiaSelecionado.length > 0">
+        <div class="agenda-card" *ngFor="let a of agendamentosDiaSelecionado"
+          [ngClass]="'border-' + statusClass2(a.status)"
+          (click)="abrirDetalhe(a, $event)">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="nome">{{ a.nome }}</span>
+              <span class="badge" [ngClass]="statusClass[a.status]">{{ statusLabels[a.status] }}</span>
+            </div>
+            <div class="card-data">
+              {{ a.horarioDesejado }}<span *ngIf="a.horarioFim"> — {{ a.horarioFim }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-row">
+              <span class="label">Veículo</span>
+              <span>{{ a.placa || '—' }}<span *ngIf="a.marca"> — {{ a.marca }} {{ a.modelo }}</span></span>
+            </div>
+            <div class="info-row">
+              <span class="label">Serviço</span>
+              <span>{{ a.tipoServico || a.descricaoProblema || '—' }}</span>
+            </div>
+            <div class="info-row" *ngIf="a.telefone || a.whatsApp">
+              <span class="label">Contato</span>
+              <span>{{ a.whatsApp || a.telefone }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Próximos Agendamentos -->
+  <div class="proximos-section" *ngIf="!isLoading && proximosAgendamentos.length > 0">
+    <h2 class="proximos-title">Próximos agendamentos</h2>
+    <div class="proximos-list">
+      <div *ngFor="let a of proximosAgendamentos" class="proximo-item"
+        (click)="abrirDetalhe(a, $event)">
+        <div class="proximo-data">
+          <span class="pd-dia">{{ formatarData(a.dataDesejada) }}</span>
+          <span class="pd-hora">{{ a.horarioDesejado }}</span>
+        </div>
+        <div class="proximo-info">
+          <span class="pi-nome">{{ a.nome }}</span>
+          <span class="pi-servico">{{ a.tipoServico }}</span>
+          <span class="pi-placa">{{ a.placa }}</span>
+        </div>
+        <span class="badge badge-sm" [ngClass]="statusClass[a.status]">{{ statusLabels[a.status] }}</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Formulário -->
+<app-agendamento-form
+  *ngIf="modalForm.aberto"
+  [agendamento]="modalForm.agendamento"
+  [dataSelecionada]="modalForm.dataSelecionada"
+  (salvo)="aoSalvar($event)"
+  (fechado)="fecharForm()">
+</app-agendamento-form>
+
+<!-- Modal Detalhe -->
+<app-agendamento-detalhe
+  *ngIf="modalDetalhe"
+  [agendamento]="modalDetalhe"
+  (fechado)="fecharDetalhe()"
+  (atualizado)="aoAtualizar($event)"
+  (editarSolicitado)="abrirEdicao($event)"
+  (osCriada)="aoOsCriada($event)">
+</app-agendamento-detalhe>

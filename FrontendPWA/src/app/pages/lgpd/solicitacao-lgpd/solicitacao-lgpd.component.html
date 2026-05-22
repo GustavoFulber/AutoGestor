@@ -1,0 +1,85 @@
+<div class="lgpd-page">
+
+  <app-public-header />
+
+  <div class="lgpd-container">
+
+    <div class="lgpd-header">
+      <h1 class="lgpd-title">Minha Privacidade</h1>
+      <p class="lgpd-meta">Solicite seus direitos previstos na LGPD (Lei nº 13.709/2018)</p>
+    </div>
+
+    <!-- Sucesso -->
+    <div class="alert-success" *ngIf="enviado">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Solicitação enviada! Retornaremos em até 15 dias úteis.
+    </div>
+
+    <!-- Formulário -->
+    <div class="card" *ngIf="!enviado">
+      <h2 class="card-title">Nova Solicitação</h2>
+
+      <div class="alert-error" *ngIf="erro">{{ erro }}</div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="field">
+          <label class="field-label">Tipo de solicitação *</label>
+          <select class="field-input" formControlName="tipoSolicitacao" [class.error]="tipoSolicitacao?.invalid && tipoSolicitacao?.touched">
+            <option [value]="null" disabled>Selecione...</option>
+            <option *ngFor="let tipo of tipos" [value]="tipo.valor">{{ tipo.label }}</option>
+          </select>
+          <span class="field-error" *ngIf="tipoSolicitacao?.invalid && tipoSolicitacao?.touched">
+            Selecione o tipo de solicitação
+          </span>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Descrição *</label>
+          <textarea
+            class="field-input field-textarea"
+            formControlName="descricao"
+            placeholder="Descreva sua solicitação com detalhes (mínimo 20 caracteres)"
+            rows="5"
+            [class.error]="descricao?.invalid && descricao?.touched"
+          ></textarea>
+          <span class="field-error" *ngIf="descricao?.invalid && descricao?.touched">
+            <ng-container *ngIf="descricao?.errors?.['required']">Descrição é obrigatória</ng-container>
+            <ng-container *ngIf="descricao?.errors?.['minlength']">Mínimo de 20 caracteres</ng-container>
+          </span>
+          <span class="field-hint">{{ descricao?.value?.length || 0 }}/2000 caracteres</span>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="form.invalid || isLoading">
+          <span *ngIf="!isLoading">Enviar Solicitação</span>
+          <span *ngIf="isLoading" class="spinner"></span>
+        </button>
+
+      </form>
+    </div>
+
+    <!-- Histórico -->
+    <div class="card" *ngIf="minhasSolicitacoes.length > 0">
+      <h2 class="card-title">Minhas Solicitações</h2>
+      <div class="solicitacao-item" *ngFor="let s of minhasSolicitacoes">
+        <div class="sol-header">
+          <span class="sol-tipo">{{ s.tipoSolicitacao }}</span>
+          <span class="sol-status" [class]="'status-' + s.statusValor">{{ s.status }}</span>
+        </div>
+        <p class="sol-descricao">{{ s.descricao }}</p>
+        <div class="sol-resposta" *ngIf="s.resposta">
+          <strong>Resposta:</strong> {{ s.resposta }}
+        </div>
+        <span class="sol-data">Criada em: {{ s.criadoEm | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+    </div>
+
+    <!-- Links úteis -->
+    <div class="links-uteis">
+      <a routerLink="/politica-privacidade" class="link-util">Política de Privacidade</a>
+      <a routerLink="/termos-de-uso" class="link-util">Termos de Uso</a>
+      <a routerLink="/preferencias-privacidade" class="link-util">Preferências de Cookies</a>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,138 @@
+<div class="senha-gate" *ngIf="!autenticado">
+  <div class="senha-box">
+    <div class="senha-icon">🔒</div>
+    <h2>Acesso Restrito</h2>
+    <p>Digite a senha para acessar as configurações da empresa.</p>
+    <input
+      type="password"
+      class="senha-input"
+      placeholder="Senha"
+      [(ngModel)]="senhaDigitada"
+      (keyup.enter)="verificarSenha()"
+      autofocus />
+    <p class="senha-erro" *ngIf="erroSenha">{{ erroSenha }}</p>
+    <button class="senha-btn" (click)="verificarSenha()">Entrar</button>
+  </div>
+</div>
+
+<div class="config-page" *ngIf="autenticado">
+
+  <div class="page-header">
+    <h1>Identidade Visual da Empresa</h1>
+    <p class="subtitle">Configure nome, cores e informações de contato exibidas no sistema.</p>
+  </div>
+
+  <div class="config-layout">
+
+    <!-- Formulário -->
+    <div class="config-form card">
+      <h2>Dados da Empresa</h2>
+      <div class="form-grid">
+
+        <div class="form-field form-field-full">
+          <label>Nome da Empresa *</label>
+          <input type="text" name="nomeEmpresa" [(ngModel)]="form.nomeEmpresa" placeholder="Ex: AutoGestor Oficinas" />
+        </div>
+
+        <div class="form-field">
+          <label>Nome Curto</label>
+          <input type="text" name="nomeCurto" [(ngModel)]="form.nomeCurto" placeholder="Ex: AutoGestor" />
+        </div>
+
+        <div class="form-field">
+          <label>Slogan</label>
+          <input type="text" name="slogan" [(ngModel)]="form.slogan" placeholder="Ex: Qualidade e Confiança" />
+        </div>
+
+        <div class="form-field">
+          <label>URL do Logo</label>
+          <input type="text" name="logoUrl" [(ngModel)]="form.logoUrl" placeholder="/logo.png" />
+        </div>
+
+        <div class="form-field">
+          <label>Telefone</label>
+          <input type="tel" name="telefone" [(ngModel)]="form.telefone" placeholder="(45) 99999-9999" />
+        </div>
+
+        <div class="form-field">
+          <label>WhatsApp</label>
+          <input type="tel" name="whatsApp" [(ngModel)]="form.whatsApp" placeholder="(45) 99999-9615" />
+        </div>
+
+        <div class="form-field">
+          <label>E-mail</label>
+          <input type="email" name="email" [(ngModel)]="form.email" placeholder="contato@empresa.com" />
+        </div>
+
+        <div class="form-field form-field-full">
+          <label>Endereço</label>
+          <input type="text" name="endereco" [(ngModel)]="form.endereco" placeholder="Rua, Número, Bairro, Cidade - UF" />
+        </div>
+
+        <div class="form-field form-field-full">
+          <label>Horário de Funcionamento</label>
+          <textarea rows="3" name="horarioFuncionamento" [(ngModel)]="form.horarioFuncionamento"
+            placeholder="Seg-Sex: 8h às 18h&#10;Sáb: 8h às 12h&#10;Dom: Fechado"></textarea>
+        </div>
+
+      </div>
+
+      <h2>Cores do Sistema</h2>
+      <div class="form-grid">
+
+        <div class="form-field">
+          <label>Cor Primária (destaque)</label>
+          <div class="color-row">
+            <input type="color" name="corPrimariaPicker" [(ngModel)]="form.corPrimaria" class="color-picker" />
+            <input type="text" name="corPrimaria" [(ngModel)]="form.corPrimaria" class="color-text" placeholder="#0f766e" maxlength="7" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Cor Secundária (fundo)</label>
+          <div class="color-row">
+            <input type="color" name="corSecundariaPicker" [(ngModel)]="form.corSecundaria" class="color-picker" />
+            <input type="text" name="corSecundaria" [(ngModel)]="form.corSecundaria" class="color-text" placeholder="#000000" maxlength="7" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Cor do Texto</label>
+          <div class="color-row">
+            <input type="color" name="corTextoPicker" [(ngModel)]="form.corTexto" class="color-picker" />
+            <input type="text" name="corTexto" [(ngModel)]="form.corTexto" class="color-text" placeholder="#ffffff" maxlength="7" />
+          </div>
+        </div>
+
+      </div>
+
+      <p class="erro-msg" *ngIf="erro">{{ erro }}</p>
+      <p class="sucesso-msg" *ngIf="sucesso">Configurações salvas com sucesso!</p>
+
+      <div class="form-actions">
+        <button class="btn btn-salvar" (click)="salvar()" [disabled]="salvando">
+          {{ salvando ? 'Salvando...' : 'Salvar Configurações' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-panel card">
+      <h2>Preview</h2>
+      <div class="preview-box" [ngStyle]="previewStyle">
+        <div class="preview-header" [style.background]="form.corPrimaria">
+          <span class="preview-nome">{{ form.nomeCurto || form.nomeEmpresa || 'Nome da Empresa' }}</span>
+        </div>
+        <div class="preview-body">
+          <p class="preview-slogan">{{ form.slogan || 'Seu slogan aqui' }}</p>
+          <div class="preview-btn" [style.background]="form.corPrimaria" [style.color]="form.corTexto">
+            Botão de ação
+          </div>
+        </div>
+      </div>
+      <p class="preview-hint">As cores são aplicadas em tempo real no sistema após salvar.</p>
+    </div>
+
+  </div>
+
+</div>

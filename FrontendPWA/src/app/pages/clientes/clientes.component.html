@@ -1,0 +1,177 @@
+<div class="clientes-container">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="back-btn" routerLink="/dashboard" aria-label="Voltar">
+          <span class="back-icon">←</span>
+        </button>
+        <div class="header-title">
+          <h1 class="page-title">Clientes</h1>
+          <p class="page-subtitle">Gerenciamento de clientes</p>
+        </div>
+      </div>
+      <button class="add-btn" (click)="onNewCliente()" aria-label="Novo cliente">
+        <span class="add-icon">+</span>
+        <span class="add-text">Novo</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Search Bar -->
+  <section class="search-section">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Buscar por nome, telefone, CPF/CNPJ..."
+        [value]="searchTerm"
+        (input)="onSearch($event)"
+        aria-label="Buscar clientes"
+      >
+      <button 
+        class="clear-btn" 
+        *ngIf="searchTerm" 
+        (click)="onSearchClear()"
+        aria-label="Limpar busca"
+      >
+        ✕
+      </button>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Carregando clientes...</p>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="error">
+    <div class="error-icon">⚠️</div>
+    <p class="error-message">{{ error }}</p>
+    <button class="retry-btn" (click)="loadClientes()">Tentar novamente</button>
+  </div>
+
+  <!-- Clientes List -->
+  <main class="clientes-main" *ngIf="!loading && !error">
+    <div class="clientes-list">
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="filteredClientes.length === 0">
+        <div class="empty-icon">👥</div>
+        <h3 class="empty-title">Nenhum cliente encontrado</h3>
+        <p class="empty-description">
+          {{ searchTerm ? 'Tente ajustar sua busca' : 'Nenhum cliente cadastrado ainda.' }}
+        </p>
+        <button class="empty-action-btn" *ngIf="!searchTerm" (click)="onNewCliente()">
+          Cadastrar Cliente
+        </button>
+      </div>
+
+      <!-- Clientes Cards -->
+      <div class="clientes-grid" *ngIf="filteredClientes.length > 0">
+        <div
+          class="cliente-card"
+          *ngFor="let cliente of filteredClientes; trackBy: trackByClienteId"
+          [class.inactive]="!cliente.ativo"
+        >
+          <!-- Card Header -->
+          <div class="card-header">
+            <div class="client-info">
+              <h3 class="client-name">{{ cliente.nome }}</h3>
+              <span 
+                class="status-badge"
+                [style.color]="getStatusColor(cliente.ativo)"
+                [style.background-color]="getStatusBgColor(cliente.ativo)"
+              >
+                {{ getStatusLabel(cliente.ativo) }}
+              </span>
+            </div>
+            <div class="card-actions">
+              <button
+                class="action-btn edit-btn"
+                (click)="onEdit(cliente)"
+                title="Editar cliente"
+                aria-label="Editar cliente"
+              >
+                ✏️
+              </button>
+              <button
+                class="action-btn status-btn"
+                (click)="onToggleStatus(cliente)"
+                [class.deactivate]="cliente.ativo"
+                [class.activate]="!cliente.ativo"
+                [title]="cliente.ativo ? 'Desativar cliente' : 'Ativar cliente'"
+                [aria-label]="cliente.ativo ? 'Desativar cliente' : 'Ativar cliente'"
+              >
+                {{ cliente.ativo ? '🔴' : '🟢' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Contact Info -->
+          <div class="contact-info">
+            <div class="contact-item" *ngIf="cliente.telefone">
+              <span class="contact-icon">📞</span>
+              <span class="contact-value">{{ formatTelefone(cliente.telefone) }}</span>
+            </div>
+            
+            <div class="contact-item" *ngIf="cliente.whatsapp && cliente.whatsapp !== cliente.telefone">
+              <span class="contact-icon">💬</span>
+              <span class="contact-value">{{ formatTelefone(cliente.whatsapp) }}</span>
+            </div>
+            
+            <div class="contact-item" *ngIf="cliente.cpfCnpj">
+              <span class="contact-icon">🆔</span>
+              <span class="contact-value">{{ formatCpfCnpj(cliente.cpfCnpj) }}</span>
+            </div>
+          </div>
+
+          <!-- Address Info -->
+          <div class="address-info" *ngIf="cliente.endereco">
+            <span class="address-icon">📍</span>
+            <span class="address-value">{{ cliente.endereco }}</span>
+          </div>
+
+          <!-- Observations -->
+          <div class="observations" *ngIf="cliente.observacoes">
+            <span class="obs-icon">📝</span>
+            <span class="obs-value">{{ cliente.observacoes }}</span>
+          </div>
+
+          <!-- Vehicles Count -->
+          <div class="vehicles-info" *ngIf="cliente.veiculos && cliente.veiculos.length > 0">
+            <span class="vehicles-icon">🚗</span>
+            <span class="vehicles-value">{{ cliente.veiculos.length }} veículo(s)</span>
+          </div>
+
+          <!-- Services Count -->
+          <div class="services-info" *ngIf="cliente.servicos && cliente.servicos.length > 0">
+            <span class="services-icon">🔧</span>
+            <span class="services-value">{{ cliente.servicos.length }} serviço(s)</span>
+          </div>
+
+          <!-- Footer Info -->
+          <div class="card-footer">
+            <span class="created-date">
+              Cadastrado em {{ cliente.createdAt | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Delete Confirmation Modal (placeholder) -->
+  <div class="modal-overlay" *ngIf="false">
+    <div class="modal-content">
+      <h3 class="modal-title">Confirmar Exclusão</h3>
+      <p class="modal-message">Tem certeza que deseja excluir este cliente?</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel-btn">Cancelar</button>
+        <button class="modal-btn confirm-btn">Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>

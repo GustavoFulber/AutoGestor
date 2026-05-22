@@ -1,0 +1,91 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title-area">
+      <h1 class="page-title">Serviços / OS</h1>
+      <p class="page-subtitle">Ordens de serviço e histórico</p>
+    </div>
+    <button class="btn-primary" routerLink="/servicos/novo">+ Novo Serviço</button>
+  </div>
+
+  <!-- Busca e Filtro -->
+  <div class="search-filter-bar">
+    <div class="search-box">
+      <input type="text" [(ngModel)]="termoBusca" placeholder="Buscar por cliente, placa ou descrição..." class="search-input">
+    </div>
+    <div class="filter-chips">
+      <button class="chip" [class.active]="filtroStatus === ''" (click)="filtroStatus = ''; load()">Todos</button>
+      <button class="chip aberto" [class.active]="filtroStatus === '1'" (click)="filtroStatus = '1'; load()">Abertos</button>
+      <button class="chip andamento" [class.active]="filtroStatus === '2'" (click)="filtroStatus = '2'; load()">Em Andamento</button>
+      <button class="chip peca" [class.active]="filtroStatus === '3'" (click)="filtroStatus = '3'; load()">Ag. Peça</button>
+      <button class="chip finalizado" [class.active]="filtroStatus === '4'" (click)="filtroStatus = '4'; load()">Finalizados</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <span>Carregando serviços...</span>
+  </div>
+
+  <!-- Lista -->
+  <div class="servicos-list" *ngIf="!isLoading">
+    <div *ngIf="filtrados.length === 0" class="empty-state">
+      <p>Nenhum serviço encontrado.</p>
+    </div>
+
+    <div class="servico-card" *ngFor="let s of filtrados">
+      <div class="card-side" [ngClass]="statusClass(s.status)"></div>
+      <div class="card-content">
+        <div class="card-header">
+          <div class="card-title-area">
+            <h3 class="cliente-nome">{{ s.cliente?.nome ?? 'Cliente #' + s.clienteId }}</h3>
+            <span class="veiculo-placa">{{ s.veiculo?.placa ?? 'Veículo #' + s.veiculoId }}</span>
+            <span class="veiculo-modelo" *ngIf="s.veiculo?.modelo">{{ s.veiculo?.modelo }}</span>
+          </div>
+          <span class="status-badge" [ngClass]="statusClass(s.status)">{{ statusLabel(s.status) }}</span>
+        </div>
+
+        <p class="descricao">{{ s.descricaoProblema }}</p>
+
+        <div class="card-footer">
+          <div class="dates">
+            <span class="date-item">
+              <span class="date-label">Entrada:</span>
+              {{ s.dataEntrada | date:'dd/MM/yyyy' }}
+            </span>
+            <span class="date-item" *ngIf="s.dataConclusao">
+              <span class="date-label">Conclusão:</span>
+              {{ s.dataConclusao | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+          <div class="valor-area">
+            <span class="valor-total">R$ {{ s.valorTotal | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a class="btn-abrir" [routerLink]="['/servicos', s.id]">Abrir OS</a>
+          <select class="status-select" [ngModel]="s.status" (ngModelChange)="atualizarStatus(s.id, $event)"
+                  [disabled]="s.status === 4 || s.status === 5">
+            <option [value]="1">Aberto</option>
+            <option [value]="2">Em Andamento</option>
+            <option [value]="3">Ag. Peça</option>
+            <option [value]="4">Finalizado</option>
+            <option [value]="5">Cancelado</option>
+          </select>
+          <button class="btn-pix" (click)="gerarPix(s)" [disabled]="gerandoPix === s.id || s.valorTotal <= 0"
+                  title="Gerar Pix">
+            {{ gerandoPix === s.id ? 'Gerando...' : 'Gerar Pix' }}
+          </button>
+          <button class="btn-danger-sm" (click)="excluir(s.id)" title="Excluir">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-pix-modal
+  [pixData]="pixData"
+  [visible]="pixModalVisivel"
+  (fechar)="fecharPixModal()">
+</app-pix-modal>

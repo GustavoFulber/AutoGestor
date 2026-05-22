@@ -1,0 +1,126 @@
+﻿.print-template {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 700px;
+  font-family: Arial, sans-serif;
+  color: #111;
+  background: #fff;
+  padding: 40px;
+}
+
+@media print {
+  .page-container, .loading-state, .error-state,
+  .modal-overlay { display: none !important; }
+
+  .print-template {
+    position: static !important;
+    width: 100%;
+    font-family: Arial, sans-serif;
+    color: #111;
+    padding: 1.5cm;
+
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #0f766e;
+
+      .print-empresa {
+        display: flex;
+        gap: .75rem;
+        align-items: flex-start;
+
+        .print-logo { width: 64px; height: 64px; object-fit: contain; }
+
+        h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+        p { margin: 0; font-size: .8rem; color: #555; }
+      }
+
+      .print-titulo {
+        text-align: right;
+        h1 { font-size: 1.5rem; color: #0f766e; margin: 0 0 .25rem; }
+        p { margin: 0; font-size: .9rem; color: #555; }
+      }
+    }
+
+    .print-info {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+      font-size: .85rem;
+      line-height: 1.6;
+    }
+
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+      font-size: .85rem;
+
+      th {
+        background: #f5f5f5;
+        padding: .4rem .6rem;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+        &:first-child:last-child { background: #0f766e; color: #fff; }
+      }
+
+      td {
+        padding: .4rem .6rem;
+        border-bottom: 1px solid #eee;
+        &:not(:first-child) { white-space: nowrap; text-align: right; }
+      }
+    }
+
+    .print-totais {
+      margin-left: auto;
+      width: 260px;
+      font-size: .85rem;
+
+      .print-linha {
+        display: flex;
+        justify-content: space-between;
+        padding: .25rem 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .print-total {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #0f766e;
+        padding: .5rem 0 0;
+        border-top: 2px solid #0f766e;
+        margin-top: .25rem;
+      }
+    }
+
+    .print-pagamento {
+      margin-top: 1.5rem;
+      font-size: .85rem;
+    }
+
+    .print-obs {
+      margin-top: 1rem;
+      font-size: .85rem;
+      background: #f9f9f9;
+      padding: .75rem;
+      border-left: 3px solid #0f766e;
+    }
+
+    .print-rodape {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #ddd;
+      font-size: .8rem;
+      color: #777;
+      p { margin: .25rem 0; }
+    }
+  }
+}
+
+

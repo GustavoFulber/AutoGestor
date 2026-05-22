@@ -1,0 +1,29 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Regra: NÃO usar comentários no código
+[*.{cs,csx}]
+dotnet_style_predefined_rules_for_analyzers = true
+dotnet_analyzer_diagnostic_category.comments.category_severity = error
+dotnet_diagnostic.severity = error
+
+# Configurações de estilo
+indent_style = space
+indent_size = 4
+
+# C# específico
+[*.cs]
+dotnet_sort_system_directives_first = true
+dotnet_sort_using_directives = true
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# Desabilitar comentários
+# Comentários são proibidos - use nomes descritivos no lugar

@@ -1,0 +1,180 @@
+<div class="servico-form-container">
+  <div class="form-header">
+    <h1>{{ pageTitle }}</h1>
+    <p>Preencha os dados do serviço abaixo</p>
+  </div>
+
+  <!-- Loading Messages -->
+  <div *ngIf="loading || loadingClientes || loadingVeiculos" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>{{ loading ? 'Carregando serviço...' : (loadingClientes ? 'Carregando clientes...' : 'Carregando veículos...') }}</p>
+  </div>
+
+  <!-- Error Messages -->
+  <div *ngIf="error" class="message error" (click)="clearMessages()">
+    <span class="close-btn">&times;</span>
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Success Messages -->
+  <div *ngIf="success" class="message success" (click)="clearMessages()">
+    <span class="close-btn">&times;</span>
+    <p>{{ success }}</p>
+  </div>
+
+  <!-- Form -->
+  <form *ngIf="!loading && !loadingClientes && !loadingVeiculos" class="servico-form" (ngSubmit)="onSubmit()">
+    <div class="form-grid">
+      <!-- Basic Information Section -->
+      <div class="form-section">
+        <h2>Informações do Serviço</h2>
+        
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="clienteId">Cliente *</label>
+            <select 
+              id="clienteId" 
+              name="clienteId" 
+              [(ngModel)]="servico.clienteId" 
+              required
+              (change)="onClienteChange()"
+              class="form-control">
+              <option value="">Selecione um cliente</option>
+              <option *ngFor="let cliente of clientes" [value]="cliente.id">
+                {{ cliente.nome }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="veiculoId">Veículo *</label>
+            <select 
+              id="veiculoId" 
+              name="veiculoId" 
+              [(ngModel)]="servico.veiculoId" 
+              required
+              [disabled]="!servico.clienteId"
+              class="form-control">
+              <option value="">Selecione um veículo</option>
+              <option *ngFor="let veiculo of veiculos" [value]="veiculo.id">
+                {{ getVeiculoInfo(veiculo.id) }}
+              </option>
+            </select>
+            <small class="form-hint" *ngIf="!servico.clienteId">Selecione primeiro um cliente</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dataEntrada">Data de Entrada *</label>
+            <input 
+              type="date" 
+              id="dataEntrada" 
+              name="dataEntrada" 
+              [(ngModel)]="servico.dataEntrada" 
+              required
+              class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="dataConclusao">Data de Conclusão</label>
+            <input
+              type="date"
+              id="dataConclusao"
+              name="dataConclusao"
+              [(ngModel)]="servico.dataConclusao"
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select 
+              id="status" 
+              name="status" 
+              [(ngModel)]="servico.status" 
+              (change)="onStatusChange()"
+              class="form-control">
+              <option *ngFor="let status of statusOptions" [value]="status">
+                {{ getStatusDescription(status) }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service Details Section -->
+      <div class="form-section">
+        <h2>Detalhes do Serviço</h2>
+        
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="descricaoProblema">Descrição do Problema *</label>
+            <textarea
+              id="descricaoProblema"
+              name="descricaoProblema"
+              [(ngModel)]="servico.descricaoProblema"
+              placeholder="Descreva o problema apresentado pelo cliente..."
+              required
+              rows="3"
+              class="form-control"></textarea>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <div class="items-hint">
+              Serviços realizados e peças utilizadas são gerenciados na página da OS após o cadastro.
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full-width">
+            <label for="observacoes">Observações</label>
+            <textarea 
+              id="observacoes" 
+              name="observacoes" 
+              [(ngModel)]="servico.observacoes" 
+              placeholder="Observações adicionais sobre o serviço..."
+              rows="2"
+              class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="onClearForm()"
+        [disabled]="loading">
+        <span class="btn-icon">🔄</span>
+        Limpar
+      </button>
+      
+      <button 
+        type="button" 
+        class="btn btn-outline" 
+        (click)="onCancel()"
+        [disabled]="loading">
+        <span class="btn-icon">❌</span>
+        Cancelar
+      </button>
+      
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        [disabled]="loading || !servico.clienteId || !servico.veiculoId">
+        <span class="btn-icon">{{ loading ? '⏳' : '✅' }}</span>
+        {{ loading ? 'Salvando...' : submitButtonText }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,311 @@
+<div class="modal-overlay" (click)="fechar()">
+  <div class="modal-sheet" (click)="$event.stopPropagation()">
+
+    <!-- Header com stepper -->
+    <div class="modal-header">
+      <div class="stepper" *ngIf="!modoEdicao">
+        <div class="step-item" [class.active]="step === 1" [class.done]="stepPassado.step1 && step > 1"
+          (click)="irParaStep(1)">
+          <div class="step-circle">
+            <svg *ngIf="stepPassado.step1 && step > 1" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span *ngIf="!(stepPassado.step1 && step > 1)">1</span>
+          </div>
+          <span class="step-label">Cliente</span>
+        </div>
+        <div class="step-line" [class.done]="step > 1"></div>
+        <div class="step-item" [class.active]="step === 2" [class.done]="stepPassado.step2 && step > 2"
+          (click)="irParaStep(2)">
+          <div class="step-circle">
+            <svg *ngIf="stepPassado.step2 && step > 2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            <span *ngIf="!(stepPassado.step2 && step > 2)">2</span>
+          </div>
+          <span class="step-label">Veículo</span>
+        </div>
+        <div class="step-line" [class.done]="step > 2"></div>
+        <div class="step-item" [class.active]="step === 3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Agendamento</span>
+        </div>
+      </div>
+
+      <h2 *ngIf="modoEdicao">Editar agendamento</h2>
+
+      <button class="btn-close" (click)="fechar()" aria-label="Fechar">✕</button>
+    </div>
+
+    <!-- ══════════════════ STEP 1: CLIENTE ══════════════════ -->
+    <div class="modal-body" *ngIf="step === 1">
+
+      <!-- Cliente selecionado (resumo) -->
+      <div class="cliente-selecionado" *ngIf="clienteSelecionado && !modoNovoCliente">
+        <div class="cs-info">
+          <span class="cs-nome">{{ clienteSelecionado.nome }}</span>
+          <span class="cs-detalhe">{{ formatarCpf(clienteSelecionado.cpfCnpj) }}
+            <span *ngIf="clienteSelecionado.telefone"> · {{ clienteSelecionado.telefone }}</span>
+          </span>
+        </div>
+        <button class="btn-limpar" (click)="limparCliente()" type="button">Trocar</button>
+      </div>
+
+      <!-- CPF obrigatório: cliente sem CPF cadastrado -->
+      <div class="cpf-necessario" *ngIf="clienteSelecionado && clienteSemCpf && !modoNovoCliente">
+        <div class="cpf-aviso">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#cc6600" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Este cliente não tem CPF/CNPJ cadastrado. Informe para continuar.
+        </div>
+        <div class="field">
+          <label>CPF *</label>
+          <input
+            type="text"
+            class="form-input"
+            [value]="cpfParaInformar"
+            (input)="onCpfParaInformarInput($event)"
+            placeholder="000.000.000-00"
+            maxlength="14"
+          />
+        </div>
+      </div>
+
+      <!-- Busca (só se não tiver cliente selecionado) -->
+      <div class="busca-wrapper" *ngIf="!clienteSelecionado">
+        <div class="busca-field">
+          <svg class="busca-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            class="busca-input"
+            [(ngModel)]="termoBusca"
+            (input)="onBuscaInput()"
+            (focus)="onBuscaFocus()"
+            (blur)="onBuscaBlur()"
+            placeholder="Buscar por nome ou CPF..."
+            autocomplete="off"
+          />
+          <div class="busca-spinner" *ngIf="carregandoClientes"></div>
+        </div>
+
+        <!-- Dropdown de resultados -->
+        <div class="busca-dropdown" *ngIf="dropdownAberto">
+          <button class="dropdown-item"
+            *ngFor="let c of clientesFiltrados"
+            type="button"
+            (mousedown)="selecionarCliente(c)">
+            <span class="di-nome">{{ c.nome }}</span>
+            <span class="di-cpf">{{ formatarCpf(c.cpfCnpj) }}</span>
+          </button>
+          <div class="dropdown-empty" *ngIf="clientesFiltrados.length === 0">
+            Nenhum cliente encontrado
+          </div>
+          <button class="dropdown-novo" type="button" (mousedown)="ativarNovoCliente()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Cadastrar "{{ termoBusca }}"
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário novo cliente -->
+      <div class="novo-form" *ngIf="modoNovoCliente">
+        <div class="novo-form-header">
+          <span class="novo-form-label">Novo cliente</span>
+          <button class="btn-link" (click)="limparCliente()" type="button">Cancelar</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-full">
+            <label>Nome *</label>
+            <input type="text" class="form-input" [(ngModel)]="novoCliente.nome" placeholder="Nome completo" />
+          </div>
+          <div class="field">
+            <label>CPF *</label>
+            <input type="text" class="form-input" [(ngModel)]="novoCliente.cpf" placeholder="000.000.000-00" maxlength="14" />
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="text" class="form-input" [(ngModel)]="novoCliente.telefone" placeholder="(45) 99999-9999" />
+          </div>
+          <div class="field">
+            <label>WhatsApp</label>
+            <input type="text" class="form-input" [(ngModel)]="novoCliente.whatsApp" placeholder="(45) 99999-9999" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-erro" *ngIf="erroCliente">{{ erroCliente }}</div>
+    </div>
+
+    <!-- ══════════════════ STEP 2: VEÍCULO ══════════════════ -->
+    <div class="modal-body" *ngIf="step === 2">
+
+      <div class="step-context">
+        <span class="sc-label">Cliente</span>
+        <span class="sc-valor">{{ clienteSelecionado?.nome }}</span>
+      </div>
+
+      <div class="loading-veiculos" *ngIf="carregandoVeiculos">
+        <div class="spinner-sm"></div> Carregando veículos...
+      </div>
+
+      <div *ngIf="!carregandoVeiculos">
+
+        <!-- Lista de veículos -->
+        <div class="veiculos-grid" *ngIf="veiculosCliente.length > 0 && !modoNovoVeiculo">
+          <button class="veiculo-card" *ngFor="let v of veiculosCliente"
+            type="button"
+            [class.selected]="veiculoSelecionado?.id === v.id"
+            (click)="selecionarVeiculo(v)">
+            <div class="vc-placa">{{ v.placa }}</div>
+            <div class="vc-modelo">{{ v.marca }} {{ v.modelo }}</div>
+            <div class="vc-ano" *ngIf="v.ano">{{ v.ano }}<span *ngIf="v.cor"> · {{ v.cor }}</span></div>
+            <div class="vc-check" *ngIf="veiculoSelecionado?.id === v.id">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+          </button>
+
+          <button class="veiculo-card veiculo-novo-btn" type="button" (click)="ativarNovoVeiculo()">
+            <div class="vnb-icon">+</div>
+            <div class="vnb-label">Adicionar veículo</div>
+          </button>
+        </div>
+
+        <!-- Formulário novo veículo -->
+        <div class="novo-form" *ngIf="modoNovoVeiculo">
+          <div class="novo-form-header">
+            <span class="novo-form-label">Novo veículo</span>
+            <button class="btn-link" *ngIf="veiculosCliente.length > 0" (click)="veiculoSelecionado = null; modoNovoVeiculo = false" type="button">Cancelar</button>
+          </div>
+
+          <div class="fields-grid">
+            <div class="field">
+              <label>Placa *</label>
+              <input type="text" class="form-input placa-input" [(ngModel)]="novoVeiculo.placa"
+                placeholder="ABC1D23" maxlength="8" style="text-transform:uppercase" />
+            </div>
+            <div class="field">
+              <label>Marca *</label>
+              <input type="text" class="form-input" [(ngModel)]="novoVeiculo.marca" placeholder="Ex: Volkswagen" />
+            </div>
+            <div class="field">
+              <label>Modelo *</label>
+              <input type="text" class="form-input" [(ngModel)]="novoVeiculo.modelo" placeholder="Ex: Gol" />
+            </div>
+            <div class="field">
+              <label>Ano</label>
+              <input type="number" class="form-input" [(ngModel)]="novoVeiculo.ano" placeholder="2020" min="1950" max="2030" />
+            </div>
+            <div class="field">
+              <label>Cor</label>
+              <input type="text" class="form-input" [(ngModel)]="novoVeiculo.cor" placeholder="Ex: Prata" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="form-erro" *ngIf="erroVeiculo">{{ erroVeiculo }}</div>
+    </div>
+
+    <!-- ══════════════════ STEP 3: AGENDAMENTO ══════════════════ -->
+    <div class="modal-body" *ngIf="step === 3">
+
+      <div class="step-context" *ngIf="!modoEdicao">
+        <span class="sc-label">Cliente</span>
+        <span class="sc-valor">{{ clienteSelecionado?.nome }}</span>
+        <span class="sc-sep">·</span>
+        <span class="sc-label">Veículo</span>
+        <span class="sc-valor">{{ veiculoSelecionado?.placa }} {{ veiculoSelecionado?.modelo }}</span>
+      </div>
+
+      <div class="step-context" *ngIf="modoEdicao">
+        <span class="sc-label">Editando</span>
+        <span class="sc-valor">{{ agendamento?.nome }}</span>
+        <span class="sc-sep">·</span>
+        <span class="sc-valor">{{ agendamento?.placa }}</span>
+      </div>
+
+      <div class="field">
+        <label>Tipo de serviço *</label>
+        <select class="form-input" [(ngModel)]="tipoServico">
+          <option value="">Selecione...</option>
+          <option *ngFor="let t of tiposServico" [value]="t">{{ t }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Descrição / problema</label>
+        <textarea class="form-input textarea-sm" [(ngModel)]="descricaoProblema" rows="2"
+          placeholder="Descreva o problema ou serviço solicitado..."></textarea>
+      </div>
+
+      <div class="fields-grid">
+        <div class="field">
+          <label>Data *</label>
+          <input type="date" class="form-input" [(ngModel)]="dataDesejada" />
+        </div>
+        <div class="field">
+          <label>Horário início *</label>
+          <input type="time" class="form-input" [(ngModel)]="horarioDesejado" />
+        </div>
+        <div class="field">
+          <label>Horário fim</label>
+          <input type="time" class="form-input" [(ngModel)]="horarioFim" />
+        </div>
+      </div>
+
+      <div class="field" *ngIf="modoEdicao">
+        <label>Status</label>
+        <select class="form-input" [(ngModel)]="status">
+          <option *ngFor="let s of statusDisponiveis" [value]="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Observações internas</label>
+        <textarea class="form-input textarea-sm" [(ngModel)]="observacoes" rows="2"
+          placeholder="Informações internas..."></textarea>
+      </div>
+
+      <div class="form-erro" *ngIf="erroAgendamento">{{ erroAgendamento }}</div>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="fechar()" [disabled]="salvando || criandoCliente || criandoVeiculo">
+        Cancelar
+      </button>
+
+      <!-- Step 1 actions -->
+      <ng-container *ngIf="step === 1">
+        <button class="btn btn-primary" (click)="avancarStep1()"
+          [disabled]="criandoCliente || !step1Valido">
+          <span *ngIf="!criandoCliente">Próximo →</span>
+          <span *ngIf="criandoCliente">Cadastrando...</span>
+        </button>
+      </ng-container>
+
+      <!-- Step 2 actions -->
+      <ng-container *ngIf="step === 2">
+        <button class="btn btn-ghost btn-back" (click)="irParaStep(1)" [disabled]="criandoVeiculo">
+          ← Voltar
+        </button>
+        <button class="btn btn-primary" (click)="avancarStep2()"
+          [disabled]="criandoVeiculo || !step2Valido">
+          <span *ngIf="!criandoVeiculo">Próximo →</span>
+          <span *ngIf="criandoVeiculo">Cadastrando...</span>
+        </button>
+      </ng-container>
+
+      <!-- Step 3 actions -->
+      <ng-container *ngIf="step === 3">
+        <button class="btn btn-ghost btn-back" *ngIf="!modoEdicao" (click)="irParaStep(2)" [disabled]="salvando">
+          ← Voltar
+        </button>
+        <button class="btn btn-primary" (click)="salvar()" [disabled]="salvando">
+          <span *ngIf="!salvando">{{ modoEdicao ? 'Salvar alterações' : 'Criar agendamento' }}</span>
+          <span *ngIf="salvando">Salvando...</span>
+        </button>
+      </ng-container>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,195 @@
+.pix-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pix-modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.pix-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 0;
+}
+
+.pix-modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+}
+
+.pix-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: #666;
+  padding: 4px 8px;
+  border-radius: 4px;
+
+  &:hover {
+    background: #f3f3f3;
+    color: #111;
+  }
+}
+
+.pix-modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pix-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pix-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pix-value-desc {
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.pix-value-amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a8c3a;
+}
+
+.pix-qr-area {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.pix-qr-img {
+  width: 220px;
+  height: 220px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 8px;
+  background: #fff;
+}
+
+.pix-qr-placeholder {
+  width: 220px;
+  height: 220px;
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 0.85rem;
+}
+
+.pix-code-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pix-code-box {
+  background: #f7f7f7;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px;
+  max-height: 80px;
+  overflow-y: auto;
+  word-break: break-all;
+}
+
+.pix-code-text {
+  font-size: 0.72rem;
+  font-family: monospace;
+  color: #444;
+  line-height: 1.4;
+}
+
+.btn-copy {
+  background: #0f766e;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #a80000;
+  }
+
+  &.copied {
+    background: #1a8c3a;
+  }
+}
+
+.erro-copia {
+  font-size: 0.8rem;
+  color: #0f766e;
+}
+
+.btn-whatsapp {
+  background: #25d366;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #1ebe59;
+  }
+}
+
+.pix-aviso {
+  font-size: 0.8rem;
+  color: #888;
+  text-align: center;
+  padding: 8px 12px;
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .pix-modal {
+    border-radius: 8px;
+  }
+
+  .pix-qr-img,
+  .pix-qr-placeholder {
+    width: 180px;
+    height: 180px;
+  }
+}
